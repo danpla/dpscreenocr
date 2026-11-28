@@ -93,7 +93,7 @@ std::optional<std::string> queryStrInfo(
     auto* data = str.data();
     DWORD dataSize{sizeof(wchar_t)};
 
-    const auto queryInfo = [&]()
+    const auto queryInfo = [&]
     {
         return HttpQueryInfoW(
             hConnection, infoLevel, data, &dataSize, nullptr);
@@ -247,8 +247,14 @@ std::size_t WindowsResponse::read(void* dst, std::size_t dstSize)
                 hConnection.get(),
                 static_cast<std::uint8_t*>(dst) + dstPos,
                 availDstSize,
-                &numRead))
-            return dstPos + numRead;
+                &numRead)) {
+            dstPos += numRead;
+
+            if (numRead == 0 || dstPos == dstSize)
+                return dstPos;
+
+            continue;
+        }
 
         if (GetLastError() != ERROR_INSUFFICIENT_BUFFER)
             throwLastError("InternetReadFile (direct)");

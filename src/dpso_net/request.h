@@ -18,8 +18,9 @@ public:
     // Content-Length header, if any.
     virtual std::optional<std::int64_t> getSize() const = 0;
 
-    // Read up to dstSize bytes from the response. Returns 0 if the
-    // end is reached. Throws net::Error on error.
+    // Read up to dstSize bytes from the response. Returns the number
+    // of bytes read, which may be less than dstSize if the end of
+    // data is reached. Throws net::Error on error.
     virtual std::size_t read(void* dst, std::size_t dstSize) = 0;
 };
 

@@ -66,7 +66,7 @@ void downloadFile(
             return;
         }
 
-        if (numRead == 0)
+        if (numRead < sizeof(buf))
             break;
     }
 

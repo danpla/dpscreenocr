@@ -32,8 +32,6 @@ std::string getData(
     char buf[16 * 1024];
     while (true) {
         const auto numRead = response->read(buf, sizeof(buf));
-        if (numRead == 0)
-            break;
 
         if (std::numeric_limits<std::int64_t>::max() - result.size()
                     < numRead
@@ -43,6 +41,9 @@ std::string getData(
                 "Response data size exceeds limit ({})", sizeLimit)};
 
         result.append(buf, numRead);
+
+        if (numRead < sizeof(buf))
+            break;
     }
 
     return result;
