@@ -137,6 +137,11 @@ void RemoteFilesLangManager::installLang(
     // because the files on the remote server can change at any time
     // after the JSON info is fetched.
 
+    // We get the file size from the download progress handler as an
+    // optimization to avoid querying the file system after the
+    // download is complete.
+    std::int64_t fileSize{};
+
     // Calculating SHA-256 during downloading is an optimization to
     // avoid a separate SHA-256 pass for the downloaded file in
     // getSha256HexDigestWithCaching().
@@ -153,6 +158,7 @@ void RemoteFilesLangManager::installLang(
                 const std::uint8_t* chunk,
                 std::int64_t chunkSize)
             {
+                fileSize = curSize;
                 sha256.update(chunk, chunkSize);
 
                 if (!progressHandler)
@@ -179,7 +185,7 @@ void RemoteFilesLangManager::installLang(
         return;
 
     langInfo.state = LangState::installed;
-    langInfo.size.local = getFileSize(filePath);
+    langInfo.size.local = fileSize;
 
     const auto sha256Digest = sha256.getDigest();
 
