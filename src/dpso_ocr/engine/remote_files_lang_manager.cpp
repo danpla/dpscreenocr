@@ -9,6 +9,7 @@
 #include "dpso_net/get_data.h"
 
 #include "dpso_utils/os.h"
+#include "dpso_utils/sha256.h"
 #include "dpso_utils/sha256_file.h"
 #include "dpso_utils/str.h"
 
@@ -115,29 +116,6 @@ void RemoteFilesLangManager::fetchExternalLangs()
 }
 
 
-static net::DownloadProgressHandler makeDownloadProgressHandler(
-    const LangManager::ProgressHandler& progressHandler,
-    bool& canceled)
-{
-    return [&](
-        std::int64_t curSize, std::optional<std::int64_t> totalSize)
-    {
-        if (!progressHandler)
-            return true;
-
-        auto progress = -1;
-
-        if (totalSize)
-            progress = *totalSize == 0
-                ? 100
-                : (static_cast<float>(curSize) / *totalSize * 100);
-
-        canceled = !progressHandler(progress);
-        return !canceled;
-    };
-}
-
-
 void RemoteFilesLangManager::installLang(
     int langIdx, const ProgressHandler& progressHandler)
 {
@@ -154,6 +132,15 @@ void RemoteFilesLangManager::installLang(
 
     const auto filePath = getFilePath(langInfo.code);
 
+    // Note that we can't assume that the file size or SHA-256 from
+    // the JSON info is still relevant to the downloaded language,
+    // because the files on the remote server can change at any time
+    // after the JSON info is fetched.
+
+    // Calculating SHA-256 during downloading is an optimization to
+    // avoid a separate SHA-256 pass for the downloaded file in
+    // getSha256HexDigestWithCaching().
+    Sha256 sha256;
     bool canceled{};
 
     try {
@@ -161,32 +148,50 @@ void RemoteFilesLangManager::installLang(
             langInfo.url,
             userAgent,
             filePath,
-            makeDownloadProgressHandler(progressHandler, canceled));
+            [&](std::int64_t curSize,
+                std::optional<std::int64_t> totalSize,
+                const std::uint8_t* chunk,
+                std::int64_t chunkSize)
+            {
+                sha256.update(chunk, chunkSize);
+
+                if (!progressHandler)
+                    return true;
+
+                auto progress = -1;
+
+                if (totalSize)
+                    progress = *totalSize == 0
+                        ? 100
+                        : (static_cast<float>(curSize)
+                            / *totalSize * 100);
+
+                canceled = !progressHandler(progress);
+                return !canceled;
+            });
     } catch (net::Error& e) {
         rethrowNetErrorAsLangManagerError(str::format(
             "Can't download \"{}\" to \"{}\": {}",
-            langInfo.url,
-            filePath,
-            e.what()));
+            langInfo.url, filePath, e.what()));
     }
 
     if (canceled)
         return;
 
     langInfo.state = LangState::installed;
-
-    // Note that we can't assume that the file size or SHA-256 from
-    // the JSON info is still relevant to the downloaded language,
-    // because the files on the remote server can change at any time
-    // after the JSON info is fetched.
     langInfo.size.local = getFileSize(filePath);
 
-    // Remove a no longer relevant SHA-256 file in case we did an
-    // update; it will be created if necessary the next time we check
-    // if the language file is up to date.
+    const auto sha256Digest = sha256.getDigest();
+
     try {
-        removeSha256File(filePath);
+        saveSha256File(
+            filePath,
+            str::toHex(sha256Digest.data(), sha256Digest.size()));
     } catch (Sha256FileError&) {
+        // Don't treat this as an error, as the language is in fact
+        // already installed. Instead, we will handle the same error
+        // when loading SHA-256 via getSha256HexDigestWithCaching() in
+        // fetchExternalLangs().
     }
 }
 
@@ -305,14 +310,14 @@ void RemoteFilesLangManager::mergeRemoteLang(
     assert(langInfo.url.empty());
     langInfo.url = remoteLangInfo.url;
 
-    const auto filePath = getFilePath(langInfo.code);
-
     // As an optimization, don't calculate SHA-256 if file sizes are
     // different.
     if (langInfo.size.local != remoteLangInfo.size) {
         langInfo.state = LangState::updateAvailable;
         return;
     }
+
+    const auto filePath = getFilePath(langInfo.code);
 
     try {
         if (getSha256HexDigestWithCaching(filePath)

@@ -10,9 +10,8 @@ namespace dpso::ocr {
 
 class LangManager {
 public:
-    // The progress is in percents from 0 to 100. If the file size is
-    // unknown, the function is called at fixed intervals with -1
-    // progress value.
+    // The progress is in percents from 0 to 100, or -1 if the file
+    // size is unknown.
     //
     // Returns false to terminate installation.
     using ProgressHandler = std::function<bool(int progress)>;

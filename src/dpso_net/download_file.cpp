@@ -42,8 +42,6 @@ void downloadFile(
     std::uint8_t buf[16 * 1024];
     while (true) {
         const auto numRead = response->read(buf, sizeof(buf));
-        if (numRead == 0)
-            break;
 
         try {
             partFile->write(buf, numRead);
@@ -55,7 +53,9 @@ void downloadFile(
 
         partSize += numRead;
 
-        if (progressHandler && !progressHandler(partSize, fileSize)) {
+        if (progressHandler
+                && !progressHandler(
+                    partSize, fileSize, buf, numRead)) {
             partFile.reset();
 
             try {
@@ -65,6 +65,9 @@ void downloadFile(
 
             return;
         }
+
+        if (numRead == 0)
+            break;
     }
 
     try {
