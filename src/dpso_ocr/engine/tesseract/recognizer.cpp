@@ -25,6 +25,14 @@ public:
     explicit Recognizer(std::string_view dataDir)
         : dataDir{dataDir}
     {
+        try {
+            sysDataDir = os::convertUtf8PathToSys(dataDir);
+        } catch (os::Error& e) {
+            throw RecognizerError{str::format(
+                "Can't convert dataDir to system encoding: {}",
+                e.what())};
+        }
+
         reloadLangCodes();
     }
 
@@ -66,6 +74,7 @@ public:
         const CancelChecker& cancelChecker) override;
 private:
     std::string dataDir;
+    std::string sysDataDir;
     ::tesseract::TessBaseAPI tess;
     std::vector<std::string> langCodes;
 
@@ -74,9 +83,8 @@ private:
         try {
             langCodes = getAvailableLangs(dataDir);
         } catch (Error& e) {
-            throw RecognizerError{
-                std::string{"Can't get available languages: "}
-                + e.what()};
+            throw RecognizerError{str::format(
+                "Can't get available languages: {}", e.what())};
         }
     }
 };
@@ -88,15 +96,13 @@ struct CancelData {
     #else
     ETEXT_DESC
     #endif
-        textDesc;
+        textDesc{};
     const Recognizer::CancelChecker& cancelChecker;
-    bool canceled;
+    bool canceled{};
 
     explicit CancelData(
             const Recognizer::CancelChecker& cancelChecker)
-        : textDesc{}
-        , cancelChecker{cancelChecker}
-        , canceled{}
+        : cancelChecker{cancelChecker}
     {
         textDesc.cancel = cancelFunc;
         textDesc.cancel_this = this;
@@ -135,16 +141,6 @@ Recognizer::Result Recognizer::recognize(
             tessLangsStr += '+';
 
         tessLangsStr += langCode;
-    }
-
-    std::string sysDataDir;
-    try {
-        sysDataDir = os::convertUtf8PathToSys(dataDir);
-    } catch (os::Error& e) {
-        return {
-            Result::Status::error,
-            std::string{"Can't convert dataDir to system encoding: "}
-                + e.what()};
     }
 
     if (tess.Init(sysDataDir.c_str(), tessLangsStr.c_str()) != 0)
