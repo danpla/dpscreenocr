@@ -33,17 +33,6 @@ static void rethrowNetErrorAsLangManagerError(
 }
 
 
-static std::int64_t getFileSize(std::string_view filePath)
-{
-    try {
-        return os::getFileSize(filePath);
-    } catch (os::Error& e) {
-        throw LangManagerError{str::format(
-            "Can't get size of \"{}\": {}", filePath, e.what())};
-    }
-}
-
-
 RemoteFilesLangManager::RemoteFilesLangManager(
         std::string_view dataDir,
         std::string_view fileExt,
@@ -56,13 +45,20 @@ RemoteFilesLangManager::RemoteFilesLangManager(
     , infoFileUrl{infoFileUrl}
 {
     langInfos.reserve(localLangCodes.size());
-    for (const auto& langCode : localLangCodes)
+    for (const auto& langCode : localLangCodes) {
+        const auto filePath = getFilePath(langCode);
+
+        std::int64_t fileSize;
+        try {
+            fileSize = os::getFileSize(filePath);
+        } catch (os::Error& e) {
+            throw LangManagerError{str::format(
+                "Can't get size of \"{}\": {}", filePath, e.what())};
+        }
+
         langInfos.push_back(
-            {
-                langCode,
-                LangState::installed,
-                {-1, getFileSize(getFilePath(langCode))},
-                {}});
+            {langCode, LangState::installed, {-1, fileSize}, {}});
+    }
 }
 
 
