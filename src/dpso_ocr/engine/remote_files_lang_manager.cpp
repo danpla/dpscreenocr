@@ -20,6 +20,7 @@
 namespace dpso::ocr {
 
 
+[[noreturn]]
 static void rethrowNetErrorAsLangManagerError(
     const std::string& message)
 {
