@@ -56,7 +56,7 @@ struct Job {
 
 
 struct JobResult {
-    ocr::Recognizer::Result ocrResult;
+    std::string text;
     std::string timestamp;
 };
 
@@ -439,16 +439,22 @@ static ocr::Recognizer::Image prepareImage(
 
 static JobResult processJob(DpsoOcr& ocr, const Job& job)
 {
-    auto ocrResult = ocr.recognizer->recognize(
-        prepareImage(ocr, job.image.get()),
-        job.langIndices,
-        job.ocrFeatures,
-        [&]
-        {
-            return !ocr.link.getLock()->terminateJobs;
-        });
+    std::string text;
 
-    return {std::move(ocrResult), job.timestamp};
+    try {
+        text = ocr.recognizer->recognize(
+            prepareImage(ocr, job.image.get()),
+            job.langIndices,
+            job.ocrFeatures,
+            [&]
+            {
+                return !ocr.link.getLock()->terminateJobs;
+            });
+    } catch (ocr::RecognizerError& e) {
+        text = e.what();
+    }
+
+    return {std::move(text), job.timestamp};
 }
 
 
@@ -589,10 +595,7 @@ bool dpsoOcrGetResult(DpsoOcr* ocr, DpsoOcrJobResult* result)
     }
 
     const auto& r = ocr->results.front();
-    *result = {
-        r.ocrResult.text.c_str(),
-        r.ocrResult.text.size(),
-        r.timestamp.c_str()};
+    *result = {r.text.c_str(), r.text.size(), r.timestamp.c_str()};
 
     --ocr->numPendingResults;
 

@@ -67,7 +67,7 @@ public:
         reloadLangCodes();
     }
 
-    Result recognize(
+    std::string recognize(
         const Image& image,
         const std::vector<int>& langIndices,
         OcrFeatures ocrFeatures,
@@ -122,7 +122,7 @@ struct CancelData {
 };
 
 
-Recognizer::Result Recognizer::recognize(
+std::string Recognizer::recognize(
     const Image& image,
     const std::vector<int>& langIndices,
     OcrFeatures ocrFeatures,
@@ -144,7 +144,7 @@ Recognizer::Result Recognizer::recognize(
     }
 
     if (tess.Init(sysDataDir.c_str(), tessLangsStr.c_str()) != 0)
-        return {Result::Status::error, "TessBaseAPI::Init() failed"};
+        throw RecognizerError{"TessBaseAPI::Init() failed"};
 
     // Silence "Estimating resolution as ..." and any other debug
     // messages that Tesseract prints to stderr by default.
@@ -186,21 +186,19 @@ Recognizer::Result Recognizer::recognize(
 
     CancelData cancelData{cancelChecker};
     if (tess.Recognize(&cancelData.textDesc) != 0)
-        return {
-            Result::Status::error, "TessBaseAPI::Recognize() failed"};
+        throw RecognizerError{"TessBaseAPI::Recognize() failed"};
 
     if (cancelData.canceled)
-        return {Result::Status::terminated, ""};
+        return {};
 
     std::unique_ptr<char[]> text{tess.GetUTF8Text()};
     if (!text)
-        return {
-            Result::Status::error,
+        throw RecognizerError{
             "TessBaseAPI::GetUTF8Text() returned null"};
 
     const auto textLen = prettifyText(text.get());
 
-    return {Result::Status::success, {text.get(), textLen}};
+    return {text.get(), textLen};
 }
 
 

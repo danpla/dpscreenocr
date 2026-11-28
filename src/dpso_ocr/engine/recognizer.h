@@ -28,25 +28,7 @@ public:
         int pitch;
     };
 
-    struct Result {
-        enum class Status {
-            // OCR was successful. The text field holds the recognized
-            // text.
-            success,
-
-            // OCR was terminated from the progress callback. The text
-            // is empty.
-            terminated,
-
-            // OCR error. The text holds an error message.
-            error
-        };
-
-        Status status;
-        std::string text;
-    };
-
-    // Returns false to terminate OCR.
+    // Returns false to cancel OCR.
     using CancelChecker = std::function<bool()>;
 
     virtual ~Recognizer() = default;
@@ -67,7 +49,9 @@ public:
     // Throws RecognizerError
     virtual void reloadLangs() = 0;
 
-    virtual Result recognize(
+    // Returns an empty string if the recognition was canceled via
+    // cancelChecker. Throws RecognizerError.
+    virtual std::string recognize(
         const Image& image,
         const std::vector<int>& langIndices,
         OcrFeatures ocrFeatures,
