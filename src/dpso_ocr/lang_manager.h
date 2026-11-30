@@ -317,10 +317,7 @@ typedef struct DpsoOcrLangInstallProgress {
     int langIdx;
 
     /**
-     * Installation progress of the current language.
-     *
-     * The progress value is either a percentage (0-100), or -1 if the
-     * final size of the language file is unknown.
+     * Installation progress of the current language in percents.
      */
     int langProgress;
 

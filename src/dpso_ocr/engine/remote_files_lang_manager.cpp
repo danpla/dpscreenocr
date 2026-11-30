@@ -126,6 +126,7 @@ void RemoteFilesLangManager::installLang(
     auto& langInfo = langInfos[langIdx];
 
     assert(!langInfo.url.empty());
+    assert(langInfo.size.external >= 0);
 
     const auto filePath = getFilePath(langInfo.code);
 
@@ -161,13 +162,17 @@ void RemoteFilesLangManager::installLang(
                 if (!progressHandler)
                     return true;
 
-                auto progress = -1;
+                // If totalSize (the "Content-Length" HTTP header
+                // field) is unavailable, fall back to the size from
+                // the JSON info. We don't rely on the JSON size
+                // unconditionally, as it may be outdated (e.g., when
+                // the file is updated after JSON is fetched).
+                const auto size = totalSize.value_or(
+                    langInfo.size.external);
 
-                if (totalSize)
-                    progress = *totalSize == 0
-                        ? 100
-                        : (static_cast<float>(curSize)
-                            / *totalSize * 100);
+                const auto progress = size == 0
+                    ? 100
+                    : (static_cast<float>(curSize) / size * 100);
 
                 canceled = !progressHandler(progress);
                 return !canceled;
@@ -243,11 +248,15 @@ RemoteFilesLangManager::parseJsonFileInfos(std::string_view jsonData)
                     "Invalid code \"{}\": {}", code, e.what())};
             }
 
+            const auto size = fileInfo.getInt("size");
+            if (size < 0)
+                throw json::Error{"Size < 0"};
+
             result.push_back(
                 {
                     std::string{code},
                     std::string{fileInfo.getStr("sha256")},
-                    fileInfo.getInt("size"),
+                    size,
                     std::string{fileInfo.getStr("url")}});
         } catch (json::Error& e) {
             throw json::Error{str::format(
