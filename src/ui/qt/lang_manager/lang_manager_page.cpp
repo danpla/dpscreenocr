@@ -3,7 +3,6 @@
 #include <QHeaderView>
 #include <QLabel>
 #include <QLineEdit>
-#include <QMessageBox>
 #include <QPushButton>
 #include <QTreeView>
 #include <QVBoxLayout>
@@ -12,11 +11,10 @@
 #include "dpso_utils/dpso_utils.h"
 #include "ui_common/ui_common.h"
 
+#include "lang_manager/install.h"
 #include "lang_manager/install_mode.h"
-#include "lang_manager/install_progress_dialog.h"
 #include "lang_manager/lang_list.h"
 #include "lang_manager/lang_list_sort_filter_proxy.h"
-#include "lang_manager/lang_op_status_error.h"
 #include "utils.h"
 
 
@@ -209,47 +207,14 @@ public:
 protected:
     bool performAction(
         DpsoOcrLangManager* langManager,
-        const QList<QByteArray>& langCodes) override;
+        const QList<QByteArray>& langCodes) override
+    {
+        install(this, langManager, langCodes, installMode);
+        return true;
+    }
 private:
     InstallMode installMode;
 };
-
-
-bool LangManagerPageInstall::performAction(
-    DpsoOcrLangManager* langManager,
-    const QList<QByteArray>& langCodes)
-{
-    for (const auto& langCode : langCodes)
-        dpsoOcrLangManagerSetInstallMark(
-            langManager,
-            dpsoOcrLangManagerGetLangIdx(
-                langManager, langCode.data()),
-            true);
-
-    if (!dpsoOcrLangManagerStartInstall(langManager)) {
-        QMessageBox::warning(
-            this,
-            uiAppName,
-            QString("Can't start installation: ")
-                + dpsoGetError());
-        return false;
-    }
-
-    runInstallProgressDialog(this, langManager, installMode);
-
-    DpsoOcrLangOpStatus installStatus;
-    dpsoOcrLangManagerGetInstallStatus(langManager, &installStatus);
-
-    if (dpsoOcrLangOpStatusIsError(installStatus.code))
-        showLangOpStatusError(
-            this,
-            installMode == InstallMode::install
-                ? _("An error occurred while installing languages")
-                : _("An error occurred while updating languages"),
-            installStatus);
-
-    return true;
-}
 
 
 class LangManagerPageRemove : public LangManagerPage {
@@ -346,4 +311,4 @@ QWidget* createLangManagerRemovePage(LangList& langList)
 }
 
 
-#include "lang_manager_page.moc"
+#include "lang_manager/lang_manager_page.moc"

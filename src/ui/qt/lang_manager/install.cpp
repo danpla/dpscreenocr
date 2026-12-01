@@ -1,16 +1,19 @@
-#include "lang_manager/install_progress_dialog.h"
+#include "lang_manager/install.h"
 
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFontMetrics>
 #include <QFrame>
+#include <QMessageBox>
 #include <QPainter>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QVBoxLayout>
 
+#include "dpso_utils/dpso_utils.h"
 #include "ui_common/ui_common.h"
 
+#include "lang_manager/lang_op_status_error.h"
 #include "utils.h"
 
 
@@ -61,39 +64,60 @@ private:
 // hard (if not impossible) to show confirmation before canceling the
 // operation. It also uses QLabel under the hood, which causes the
 // dialog to dynamically change its width when the new text is set.
-class InstallProgressDialog : public QDialog {
+class InstallDialog : public QDialog {
     Q_OBJECT
 public:
-    InstallProgressDialog(
+    InstallDialog(
         QWidget* parent,
         DpsoOcrLangManager* langManager,
+        const QList<QByteArray>& langCodes,
         InstallMode installMode);
 
-    void reject() override;
+    void reject() override
+    {
+        if (!confirmCancellation())
+            return;
+
+        dpsoOcrLangManagerCancelInstall(langManager);
+        QDialog::reject();
+    }
+
+    void done(int r) override
+    {
+        if (timerId != 0) {
+            killTimer(timerId);
+            timerId = 0;
+        }
+
+        QDialog::done(r);
+    }
 protected:
     void timerEvent(QTimerEvent* event) override;
 private:
     DpsoOcrLangManager* langManager;
+    const QList<QByteArray>& langCodes;
+    qsizetype langCodeIdx{-1};
     InstallMode installMode;
     ProgressLabel* label;
     QProgressBar* progressBar;
-    int lastLangNum{};
-    int lastTotalLangs{};
+    int timerId;
 
     bool confirmCancellation();
 };
 
 
-InstallProgressDialog::InstallProgressDialog(
-            QWidget* parent,
-            DpsoOcrLangManager* langManager,
-            InstallMode installMode)
+InstallDialog::InstallDialog(
+        QWidget* parent,
+        DpsoOcrLangManager* langManager,
+        const QList<QByteArray>& langCodes,
+        InstallMode installMode)
     : QDialog{
         parent,
         Qt::WindowTitleHint
             | Qt::WindowSystemMenuHint
             | Qt::WindowCloseButtonHint}
     , langManager{langManager}
+    , langCodes{langCodes}
     , installMode{installMode}
 {
     setWindowTitle(uiAppName);
@@ -104,7 +128,7 @@ InstallProgressDialog::InstallProgressDialog(
     auto* buttonBox = new QDialogButtonBox();
     QObject::connect(
         buttonBox, &QDialogButtonBox::rejected,
-        this, &InstallProgressDialog::reject);
+        this, &InstallDialog::reject);
 
     auto* cancelButton = buttonBox->addButton(
         _("Cancel\342\200\246"), QDialogButtonBox::RejectRole);
@@ -115,11 +139,11 @@ InstallProgressDialog::InstallProgressDialog(
     layout->addWidget(progressBar);
     layout->addWidget(buttonBox);
 
-    startTimer(1000 / 30);
+    timerId = startTimer(1000 / 30);
 }
 
 
-bool InstallProgressDialog::confirmCancellation()
+bool InstallDialog::confirmCancellation()
 {
     if (installMode == InstallMode::install)
         return confirmDestructiveAction(
@@ -127,50 +151,72 @@ bool InstallProgressDialog::confirmCancellation()
             _("Are you sure you want to cancel the installation?"),
             _("Continue installation"),
             _("Cancel installation"));
-    else
-        return confirmDestructiveAction(
-            this,
-            _("Are you sure you want to cancel the update?"),
-            _("Continue updating"),
-            _("Cancel update"));
+
+    return confirmDestructiveAction(
+        this,
+        _("Are you sure you want to cancel the update?"),
+        _("Continue updating"),
+        _("Cancel update"));
 }
 
 
-void InstallProgressDialog::reject()
+void InstallDialog::timerEvent(QTimerEvent* /*event*/)
 {
-    if (!confirmCancellation())
-        return;
+    Q_ASSERT(langCodeIdx >= -1);
+    Q_ASSERT(langCodeIdx < langCodes.size());
 
-    dpsoOcrLangManagerCancelInstall(langManager);
-    QDialog::reject();
-}
+    // Check langCodeIdx to make sure we are going to handle the
+    // installation started from InstallDialog rather than somewhere
+    // outside.
+    if (langCodeIdx != -1) {
+        const auto progress = dpsoOcrLangManagerGetInstallProgress(
+            langManager);
+        if (progress != -1) {
+            progressBar->setValue(
+                (langCodeIdx * 100 + progress) / langCodes.size());
+            return;
+        }
 
+        DpsoOcrLangOpStatus installStatus;
+        dpsoOcrLangManagerGetInstallStatus(
+            langManager, &installStatus);
 
-void InstallProgressDialog::timerEvent(QTimerEvent* /*event*/)
-{
-    DpsoOcrLangInstallProgress progress;
-    dpsoOcrLangManagerGetInstallProgress(langManager, &progress);
+        if (dpsoOcrLangOpStatusIsError(installStatus.code)) {
+            showLangOpStatusError(
+                this,
+                installMode == InstallMode::install
+                    ? _("An error occurred while installing "
+                        "languages")
+                    : _("An error occurred while updating languages"),
+                installStatus);
+            accept();
+            return;
+        }
+    }
 
-    if (progress.totalLangs == 0) {
+    if (langCodeIdx + 1 == langCodes.size()) {
         accept();
         return;
     }
 
-    progressBar->setValue(
-        ((progress.langNum - 1) * 100 + progress.langProgress)
-        / progress.totalLangs);
+    ++langCodeIdx;
 
-    if (progress.langNum == lastLangNum
-            && progress.totalLangs == lastTotalLangs)
+    const auto langIdx = dpsoOcrLangManagerGetLangIdx(
+        langManager, langCodes[langCodeIdx].data());
+
+    if (!dpsoOcrLangManagerStartInstall(langManager, langIdx)) {
+        QMessageBox::warning(
+            this,
+            uiAppName,
+            QString("Can't start installation: ") + dpsoGetError());
+        accept();
         return;
-
-    lastLangNum = progress.langNum;
-    lastTotalLangs = progress.totalLangs;
+    }
 
     const auto* langCode = dpsoOcrLangManagerGetLangCode(
-        langManager, progress.langIdx);
+        langManager, langIdx);
     const auto* langName = dpsoOcrLangManagerGetLangName(
-        langManager, progress.langIdx);
+        langManager, langIdx);
 
     label->setText(strNFormat(
         installMode == InstallMode::install
@@ -180,20 +226,21 @@ void InstallProgressDialog::timerEvent(QTimerEvent* /*event*/)
                 "({current}/{total})"),
         {
             {"name", *langName ? uiTranslate(langName) : langCode},
-            {"current", progress.langNum},
-            {"total", progress.totalLangs}}));
+            {"current", langCodeIdx + 1},
+            {"total", langCodes.size()}}));
 }
 
 
 }
 
 
-void runInstallProgressDialog(
+void install(
     QWidget* parent,
     DpsoOcrLangManager* langManager,
+    const QList<QByteArray>& langCodes,
     InstallMode installMode)
 {
-    InstallProgressDialog dialog(parent, langManager, installMode);
+    InstallDialog dialog(parent, langManager, langCodes, installMode);
     dialog.exec();
 }
 
@@ -201,4 +248,4 @@ void runInstallProgressDialog(
 }
 
 
-#include "install_progress_dialog.moc"
+#include "lang_manager/install.moc"

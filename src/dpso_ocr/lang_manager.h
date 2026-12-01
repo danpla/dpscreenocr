@@ -235,7 +235,7 @@ typedef struct DpsoOcrLangOpStatus {
  * (see dpsoOcrLangManagerLoadFetchedExternalLangs()) will be removed.
  *
  * On failure, sets an error message (dpsoGetError()) and returns
- * false. In particular, the function will fail when called while
+ * false. In particular, the function will fail if called while
  * fetching or installation is active.
  */
 bool dpsoOcrLangManagerStartFetchExternalLangs(
@@ -268,82 +268,22 @@ bool dpsoOcrLangManagerLoadFetchedExternalLangs(
 
 
 /**
- * Get whether the language is marked for installation.
- *
- * Returns false if langIdx is out of bounds.
- */
-bool dpsoOcrLangManagerGetInstallMark(
-    const DpsoOcrLangManager* langManager, int langIdx);
-
-
-/**
- * Mark/unmark a language for installation.
- *
- * The function will do nothing if installation is active or if the
- * language has the DpsoOcrLangStateInstalled state. Similarly, if the
- * language state turns to DpsoOcrLangStateInstalled (for example,
- * as a result of dpsoOcrLangManagerStartFetchExternalLangs()), its
- * installation mark is removed.
- */
-void dpsoOcrLangManagerSetInstallMark(
-    DpsoOcrLangManager* langManager, int langIdx, bool installMark);
-
-
-/**
  * Start language installation.
  *
- * The function starts installation of languages currently marked with
- * dpsoOcrLangManagerSetInstallMark(). If the function succeeds, the
- * installation marks are cleared; if it fails, they are retained.
- *
  * On failure, sets an error message (dpsoGetError()) and returns
- * false. The reasons include:
- *   * langManager is null
- *   * Installation is active
- *   * No languages were marked for installation
+ * false. In particular, the function will fail if called while
+ * fetching or installation is active.
  */
-bool dpsoOcrLangManagerStartInstall(DpsoOcrLangManager* langManager);
+bool dpsoOcrLangManagerStartInstall(
+    DpsoOcrLangManager* langManager, int langIdx);
 
 
-typedef struct DpsoOcrLangInstallProgress {
-    /**
-     * Index of the language being installed.
-     *
-     * This is the index expected by dpsoOcrLangManagerGetLang*() and
-     * similar functions.
-     *
-     * -1 if installation is not active.
-     */
-    int langIdx;
-
-    /**
-     * Installation progress of the current language in percents.
-     */
-    int langProgress;
-
-    /**
-     * 1-based number of the language being installed.
-     *
-     * The number is > 0 and <= totalLangs, or 0 if installation is
-     * not active.
-     */
-    int langNum;
-
-    /**
-     * Total number of languages.
-     *
-     * This is the total number of languages that were marked for
-     * installation on dpsoOcrLangManagerStartInstallLang() call.
-     *
-     * 0 if installation is not active.
-     */
-    int totalLangs;
-} DpsoOcrLangInstallProgress;
-
-
-void dpsoOcrLangManagerGetInstallProgress(
-    const DpsoOcrLangManager* langManager,
-    DpsoOcrLangInstallProgress* progress);
+/**
+ * Return the install progress percentage, or -1 if installation is
+ * not active.
+ */
+int dpsoOcrLangManagerGetInstallProgress(
+    const DpsoOcrLangManager* langManager);
 
 
 void dpsoOcrLangManagerGetInstallStatus(
@@ -371,10 +311,8 @@ void dpsoOcrLangManagerCancelInstall(DpsoOcrLangManager* langManager);
  * DpsoOcrLangStateNotInstalled.
  *
  * On failure, sets an error message (dpsoGetError()) and returns
- * false. Reasons include:
- *   * Language fetching is active.
- *   * Installation is active, even if the language you are trying to
- *     remove was not marked for installation.
+ * false. In particular, the function will fail if called while
+ * language fetching or installation is active.
  */
 bool dpsoOcrLangManagerRemoveLang(
     DpsoOcrLangManager* langManager, int langIdx);

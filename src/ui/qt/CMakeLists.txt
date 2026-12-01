@@ -9,7 +9,7 @@ add_executable(
     history.cpp
     hotkey_editor.cpp
     lang_browser.cpp
-    lang_manager/install_progress_dialog.cpp
+    lang_manager/install.cpp
     lang_manager/lang_list.cpp
     lang_manager/lang_list_sort_filter_proxy.cpp
     lang_manager/lang_manager.cpp
@@ -32,7 +32,7 @@ set_target_properties(
     CXX_STANDARD 17
     CXX_STANDARD_REQUIRED YES
     CXX_EXTENSIONS NO
-    AUTOMOC ON)
+    AUTOMOC YES)
 if(WIN32)
     # Hide the console window.
     set_target_properties(

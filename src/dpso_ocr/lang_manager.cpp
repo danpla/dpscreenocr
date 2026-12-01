@@ -49,7 +49,6 @@ struct Lang {
     // background thread (during installation).
     Synchronized<LangState> state;
     Synchronized<ocr::LangManager::LangSize> size;
-    bool installMark;
 };
 
 
@@ -65,8 +64,7 @@ void reloadLangs(
                 langManager.getLangCode(i),
                 langManager.getLangName(i),
                 langManager.getLangState(i),
-                langManager.getLangSize(i),
-                false});
+                langManager.getLangSize(i)});
 
     std::sort(
         langs.begin(), langs.end(),
@@ -85,7 +83,6 @@ void clearExternalLangs(std::vector<Lang>& langs)
             continue;
         }
 
-        iter->installMark = false;
         iter->state = LangState::installed;
         iter->size.getLock()->external = -1;
 
@@ -217,7 +214,7 @@ struct DpsoOcrLangManager {
     LangOpExecutor::Control fetchControl;
 
     LangOpExecutor::Control installControl;
-    Synchronized<DpsoOcrLangInstallProgress> installProgress;
+    Synchronized<int> installProgress{-1};
 
     // A cache for C API functions to extend the lifetime of
     // DpsoOcrLangOpStatus::errorText.
@@ -454,23 +451,6 @@ bool dpsoOcrLangManagerLoadFetchedExternalLangs(
 }
 
 
-bool dpsoOcrLangManagerGetInstallMark(
-    const DpsoOcrLangManager* langManager, int langIdx)
-{
-    const auto* lang = getLang(langManager, langIdx);
-    return lang && lang->installMark;
-}
-
-
-void dpsoOcrLangManagerSetInstallMark(
-    DpsoOcrLangManager* langManager, int langIdx, bool installMark)
-{
-    auto* lang = getLang(langManager, langIdx);
-    if (lang && *lang->state.getLock() != LangState::installed)
-        lang->installMark = installMark;
-}
-
-
 static std::optional<int> getLangIdx(
     const ocr::LangManager& langManager, std::string_view langCode)
 {
@@ -482,44 +462,8 @@ static std::optional<int> getLangIdx(
 }
 
 
-static void installLangs(
-    DpsoOcrLangManager& langManager,
-    const std::vector<int>& langIndices,
-    const Synchronized<bool>& cancelRequested)
-{
-    for (std::size_t i{}; i < langIndices.size(); ++i) {
-        if (*cancelRequested.getLock())
-            throw LangOpExecutor::OpCanceled{};
-
-        const auto langIdx = langIndices[i];
-        auto& lang = langManager.langs[langIdx];
-
-        const auto baseLangIdx = getLangIdx(
-            *langManager.langManager, lang.code);
-        assert(baseLangIdx);
-
-        langManager.langManager->installLang(
-            *baseLangIdx,
-            [&](int progress)
-            {
-                langManager.installProgress = {
-                    langIdx,
-                    progress,
-                    static_cast<int>(i + 1),
-                    static_cast<int>(langIndices.size())};
-
-                return !*cancelRequested.getLock();
-            });
-
-        lang.state = langManager.langManager->getLangState(
-            *baseLangIdx);
-        lang.size = langManager.langManager->getLangSize(
-            *baseLangIdx);
-    }
-}
-
-
-bool dpsoOcrLangManagerStartInstall(DpsoOcrLangManager* langManager)
+bool dpsoOcrLangManagerStartInstall(
+    DpsoOcrLangManager* langManager, int langIdx)
 {
     if (!langManager) {
         setError("langManager is null");
@@ -532,50 +476,51 @@ bool dpsoOcrLangManagerStartInstall(DpsoOcrLangManager* langManager)
         return false;
     }
 
-    std::vector<int> langIndices;
-
-    for (std::size_t i{}; i < langManager->langs.size(); ++i) {
-        if (!langManager->langs[i].installMark)
-            continue;
-
-        langIndices.push_back(i);
-
-        langManager->langs[i].installMark = false;
-    }
-
-    if (langIndices.empty()) {
-        setError("No languages are marked for installation");
+    auto* lang = getLang(langManager, langIdx);
+    if (!lang) {
+        setError("langIdx is out of bounds");
         return false;
     }
 
-    langManager->installProgress = {
-        langIndices[0], 0, 1, static_cast<int>(langIndices.size())};
+    langManager->installProgress = 0;
 
     langManager->installControl = langManager->langOpExecutor.execute(
-        [
-            langManager,
-            langIndices = std::move(langIndices)]
+        [langManager, &lang = *lang]
         (const Synchronized<bool>& cancelRequested)
         {
             const ScopeExit resetProgress{
                 [&]
                 {
-                    langManager->installProgress = {-1, 0, 0, 0};
+                    langManager->installProgress = -1;
                 }};
 
-            installLangs(*langManager, langIndices, cancelRequested);
+            const auto baseLangIdx = getLangIdx(
+                *langManager->langManager, lang.code);
+            assert(baseLangIdx);
+
+            langManager->langManager->installLang(
+                *baseLangIdx,
+                [&](int progress)
+                {
+                    langManager->installProgress = progress;
+                    return !*cancelRequested.getLock();
+                });
+
+            lang.state = langManager->langManager->getLangState(
+                *baseLangIdx);
+            lang.size = langManager->langManager->getLangSize(
+                *baseLangIdx);
         });
 
     return true;
 }
 
 
-void dpsoOcrLangManagerGetInstallProgress(
-    const DpsoOcrLangManager* langManager,
-    DpsoOcrLangInstallProgress* progress)
+int dpsoOcrLangManagerGetInstallProgress(
+    const DpsoOcrLangManager* langManager)
 {
-    if (langManager && progress)
-        *progress = *langManager->installProgress.getLock();
+    return langManager ?
+        *langManager->installProgress.getLock() : -1;
 }
 
 
