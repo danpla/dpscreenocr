@@ -3,7 +3,6 @@
 #include <QDir>
 #include <QFileDialog>
 #include <QHBoxLayout>
-#include <QMessageBox>
 #include <QPushButton>
 #include <QStringList>
 #include <QTextEdit>
@@ -138,11 +137,10 @@ void History::doExport()
 
     if (!dpsoHistoryExport(
             history.get(), filePathUtf8.data(), exportFormat))
-        QMessageBox::critical(
+        showError(
             this,
-            uiAppName,
-            QString("Can't save \"%1\": %2").arg(
-                filePath, dpsoGetError()));
+            QString("Can't save \"%1\"").arg(filePath),
+            dpsoGetError());
 
     const QFileInfo fileInfo(filePath);
 
@@ -163,10 +161,7 @@ void History::clear()
         return;
 
     if (!dpsoHistoryClear(history.get())) {
-        QMessageBox::critical(
-            this,
-            uiAppName,
-            QString("Can't clear history: ") + dpsoGetError());
+        showError(this, "Can't clear history", dpsoGetError());
         return;
     }
 
@@ -182,10 +177,7 @@ void History::append(const char* timestamp, const char* text)
 
     const DpsoHistoryEntry entry{timestamp, text};
     if (!dpsoHistoryAppend(history.get(), &entry)) {
-        QMessageBox::critical(
-            this,
-            uiAppName,
-            QString("Can't append to history: ") + dpsoGetError());
+        showError(this, "Can't append to history", dpsoGetError());
         return;
     }
 

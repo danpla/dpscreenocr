@@ -2,7 +2,6 @@
 
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QMessageBox>
 #include <QPushButton>
 #include <QTabWidget>
 #include <QVBoxLayout>
@@ -27,11 +26,10 @@ static void fetchExternalLangs(
     QWidget* parent, DpsoOcrLangManager* langManager)
 {
     if (!dpsoOcrLangManagerStartFetchExternalLangs(langManager)) {
-        QMessageBox::critical(
+        showError(
             parent,
-            uiAppName,
-            QString("Can't start fetching the language list: ")
-                + dpsoGetError());
+            "Can't start fetching the language list",
+            dpsoGetError());
         return;
     }
 
@@ -61,11 +59,8 @@ static void fetchExternalLangs(
     }
 
     if (!dpsoOcrLangManagerLoadFetchedExternalLangs(langManager))
-        QMessageBox::critical(
-            parent,
-            uiAppName,
-            QString("Can't load the language list: ")
-                + dpsoGetError());
+        showError(
+            parent, "Can't load the language list", dpsoGetError());
 }
 
 
@@ -93,11 +88,8 @@ void runLangManager(QWidget* parent, int ocrEngineIdx)
     dpso::OcrLangManagerUPtr langManager{
         dpsoOcrLangManagerCreateDefault(ocrEngineIdx)};
     if (!langManager) {
-        QMessageBox::critical(
-            parent,
-            uiAppName,
-            QString("Can't create language manager: ")
-                + dpsoGetError());
+        showError(
+            parent, "Can't create language manager", dpsoGetError());
         return;
     }
 

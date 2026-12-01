@@ -4,7 +4,6 @@
 #include <QDialogButtonBox>
 #include <QFontMetrics>
 #include <QFrame>
-#include <QMessageBox>
 #include <QPainter>
 #include <QProgressBar>
 #include <QPushButton>
@@ -205,10 +204,7 @@ void InstallDialog::timerEvent(QTimerEvent* /*event*/)
         langManager, langCodes[langCodeIdx].data());
 
     if (!dpsoOcrLangManagerStartInstall(langManager, langIdx)) {
-        QMessageBox::warning(
-            this,
-            uiAppName,
-            QString("Can't start installation: ") + dpsoGetError());
+        showError(this, "Can't start installation", dpsoGetError());
         accept();
         return;
     }

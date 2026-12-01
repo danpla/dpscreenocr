@@ -252,11 +252,10 @@ void UpdateChecker::checkUpdates()
 
     UpdateCheckerUPtr checker{uiUpdateCheckerCreateDefault()};
     if (!checker) {
-        QMessageBox::critical(
+        showError(
             parentWidget,
-            uiAppName,
-            QString("Can't create update checker: ")
-                + dpsoGetError());
+            "Can't create update checker",
+            dpsoGetError());
         return;
     }
 

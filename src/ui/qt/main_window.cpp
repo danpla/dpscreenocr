@@ -216,11 +216,10 @@ void MainWindow::closeEvent(QCloseEvent* event)
     trayIcon->hide();
 
     if (!dpsoCfgSave(cfg.get(), cfgFilePath.c_str()))
-        QMessageBox::critical(
+        showError(
             this,
-            uiAppName,
-            QString("Can't save \"%1\": %2").arg(
-                cfgFilePath.c_str(), dpsoGetError()));
+            QString("Can't save \"%1\"").arg(cfgFilePath.c_str()),
+            dpsoGetError());
 
     dpsoKeyManagerSetIsEnabled(keyManager, false);
 
@@ -452,10 +451,7 @@ void MainWindow::reloadSound()
 void MainWindow::testSound()
 {
     if (!uiSoundPlay(UiSoundIdDone))
-        QMessageBox::critical(
-            this,
-            uiAppName,
-            QString("Can't play sound: ") + dpsoGetError());
+        showError(this, "Can't play sound", dpsoGetError());
 }
 
 
@@ -716,12 +712,11 @@ QWidget* MainWindow::createSettingsTab()
                     this, uiAppName, uiTranslate(dpsoGetError()));
                 break;
             case UiAutostartSateChangeResultError:
-                QMessageBox::critical(
+                showError(
                     this,
-                    uiAppName,
-                    QString("Can't %1 autostart: %2").arg(
-                        isChecked ? "enable" : "disable",
-                        dpsoGetError()));
+                    QString("Can't %1 autostart").arg(
+                        isChecked ? "enable" : "disable"),
+                    dpsoGetError());
                 break;
             }
         });
@@ -1190,10 +1185,7 @@ void MainWindow::checkHotkeyActions()
         auto* screenshot = dpsoTakeScreenshot(
             sys.get(), &selectionRect);
         if (!screenshot) {
-            QMessageBox::warning(
-                this,
-                uiAppName,
-                QString("Can't take screenshot: ") + dpsoGetError());
+            showError(this, "Can't take screenshot", dpsoGetError());
             break;
         }
 
@@ -1202,10 +1194,7 @@ void MainWindow::checkHotkeyActions()
             flags |= dpsoOcrJobTextSegmentation;
 
         if (!dpsoOcrQueueJob(ocr.get(), &screenshot, flags))
-            QMessageBox::warning(
-                this,
-                uiAppName,
-                QString("Can't queue OCR job: ") + dpsoGetError());
+            showError(this, "Can't queue OCR job", dpsoGetError());
 
         break;
     }

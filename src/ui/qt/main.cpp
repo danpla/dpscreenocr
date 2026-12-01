@@ -98,10 +98,8 @@ int main(int argc, char* argv[])
     QApplication app(argc, argv);
 
     if (!uiInitOk) {
-        QMessageBox::critical(
-            nullptr,
-            uiAppName,
-            QString("uiInit(): ") + dpsoGetError());
+        ui::qt::showError(
+            nullptr, QString("uiInit(): ") + dpsoGetError());
         return EXIT_FAILURE;
     }
 
@@ -115,9 +113,8 @@ int main(int argc, char* argv[])
     const ui::SingleInstanceGuardUPtr singleInstanceGuard{
         uiSingleInstanceGuardCreate(uiAppFileName)};
     if (!singleInstanceGuard) {
-        QMessageBox::critical(
+        ui::qt::showError(
             nullptr,
-            uiAppName,
             QString("uiSingleInstanceGuardCreate(): ")
                 + dpsoGetError());
         return EXIT_FAILURE;
@@ -141,7 +138,7 @@ int main(int argc, char* argv[])
     try {
         mainWindow.emplace(startupArgs);
     } catch (ui::qt::Error& e) {
-        QMessageBox::critical(nullptr, uiAppName, e.what());
+        ui::qt::showError(nullptr, e.what());
         return EXIT_FAILURE;
     }
 
