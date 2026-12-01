@@ -485,7 +485,7 @@ bool dpsoOcrLangManagerStartInstall(
     langManager->installProgress = 0;
 
     langManager->installControl = langManager->langOpExecutor.execute(
-        [langManager, &lang = *lang]
+        [langManager, lang]
         (const Synchronized<bool>& cancelRequested)
         {
             const ScopeExit resetProgress{
@@ -495,7 +495,7 @@ bool dpsoOcrLangManagerStartInstall(
                 }};
 
             const auto baseLangIdx = getLangIdx(
-                *langManager->langManager, lang.code);
+                *langManager->langManager, lang->code);
             assert(baseLangIdx);
 
             langManager->langManager->installLang(
@@ -506,9 +506,9 @@ bool dpsoOcrLangManagerStartInstall(
                     return !*cancelRequested.getLock();
                 });
 
-            lang.state = langManager->langManager->getLangState(
+            lang->state = langManager->langManager->getLangState(
                 *baseLangIdx);
-            lang.size = langManager->langManager->getLangSize(
+            lang->size = langManager->langManager->getLangSize(
                 *baseLangIdx);
         });
 
