@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dpScreenOCR\n"
 "Report-Msgid-Bugs-To: https://github.com/danpla/dpscreenocr/issues\n"
-"POT-Creation-Date: 2026-06-12 02:27+0200\n"
+"POT-Creation-Date: 2026-12-01 23:36+0100\n"
 "PO-Revision-Date: 2025-04-06 02:35+0000\n"
 "Last-Translator: Daniel Plakhotich <daniel.plakhotich@gmail.com>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/dpscreenocr/"
@@ -619,39 +619,47 @@ msgctxt "language"
 msgid "Code"
 msgstr "Codi"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel…"
 msgstr "Cancel·la…"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the installation?"
 msgstr "Segur que voleu cancel·lar la instal·lació?"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue installation"
 msgstr "Continua la instal·lació"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel installation"
 msgstr "Cancel·la la instal·lació"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the update?"
 msgstr "Segur que voleu cancel·lar l’actualització?"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue updating"
 msgstr "Continua l’actualització"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel update"
 msgstr "Cancel·la l’actualització"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while installing languages"
+msgstr "S’ha produït un error en instal·lar llengües"
+
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while updating languages"
+msgstr "S’ha produït un error en actualitzar llengües"
+
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Installing “{name}” ({current}/{total})"
 msgstr "S’està instal·lant «{name}» ({current}/{total})"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Updating “{name}” ({current}/{total})"
 msgstr "S’està actualitzant «{name}» ({current}/{total})"
 
@@ -711,14 +719,6 @@ msgid "Update"
 msgstr "Actualitza"
 
 #: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while installing languages"
-msgstr "S’ha produït un error en instal·lar llengües"
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while updating languages"
-msgstr "S’ha produït un error en actualitzar llengües"
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
 msgid "Remove…"
 msgstr "Elimina…"
 
@@ -743,10 +743,6 @@ msgstr "Comproveu la connexió de xarxa i torneu-ho a intentar."
 #: src/ui/qt/main.cpp
 msgid "{app_name} is already running"
 msgstr "El programa {app_name} ja s’està executant"
-
-#: src/ui/qt/main_window.cpp
-msgid "Recognition ({current_job}/{total_jobs})"
-msgstr "Reconeixement ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgctxt "ui_tab"
@@ -877,6 +873,10 @@ msgid_plural ""
 "often than once every {count} days"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/ui/qt/main_window.cpp
+msgid "Recognition ({current_job}/{total_jobs})"
+msgstr "Reconeixement ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgid "Please install languages"

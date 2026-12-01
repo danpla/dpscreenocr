@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dpScreenOCR\n"
 "Report-Msgid-Bugs-To: https://github.com/danpla/dpscreenocr/issues\n"
-"POT-Creation-Date: 2026-06-12 02:27+0200\n"
+"POT-Creation-Date: 2026-12-01 23:36+0100\n"
 "PO-Revision-Date: 2025-08-24 18:02+0000\n"
 "Last-Translator: Daniel Plakhotich <daniel.plakhotich@gmail.com>\n"
 "Language-Team: Norwegian Bokmål <https://hosted.weblate.org/projects/"
@@ -619,39 +619,47 @@ msgctxt "language"
 msgid "Code"
 msgstr "Kode"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel…"
 msgstr "Avbryt…"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the installation?"
 msgstr "Er du sikker på at du vil avbryte installeringen?"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue installation"
 msgstr "Fortsett installering"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel installation"
 msgstr "Avbryt installering"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the update?"
 msgstr "Er du sikker på at du vil avbryte oppdateringen?"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue updating"
 msgstr "Fortsett oppdatering"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel update"
 msgstr "Avbryt oppdatering"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while installing languages"
+msgstr "En feil oppstod under installering av språk"
+
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while updating languages"
+msgstr "En feil oppstod under oppdatering av språk"
+
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Installing “{name}” ({current}/{total})"
 msgstr "Installerer “{name}” ({current}/{total})"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Updating “{name}” ({current}/{total})"
 msgstr "Oppdaterer “{name}” ({current}/{total})"
 
@@ -711,14 +719,6 @@ msgid "Update"
 msgstr "Oppdater"
 
 #: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while installing languages"
-msgstr "En feil oppstod under installering av språk"
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while updating languages"
-msgstr "En feil oppstod under oppdatering av språk"
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
 msgid "Remove…"
 msgstr "Fjern…"
 
@@ -743,10 +743,6 @@ msgstr "Sjekk internettforbindelsen din og prøv igjen."
 #: src/ui/qt/main.cpp
 msgid "{app_name} is already running"
 msgstr "{app_name} kjører allerede"
-
-#: src/ui/qt/main_window.cpp
-msgid "Recognition ({current_job}/{total_jobs})"
-msgstr "Gjenkjenning ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgctxt "ui_tab"
@@ -885,6 +881,10 @@ msgid_plural ""
 "often than once every {count} days"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/ui/qt/main_window.cpp
+msgid "Recognition ({current_job}/{total_jobs})"
+msgstr "Gjenkjenning ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgid "Please install languages"

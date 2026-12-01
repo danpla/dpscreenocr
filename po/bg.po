@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dpScreenOCR\n"
 "Report-Msgid-Bugs-To: https://github.com/danpla/dpscreenocr/issues\n"
-"POT-Creation-Date: 2026-06-12 02:27+0200\n"
+"POT-Creation-Date: 2026-12-01 23:36+0100\n"
 "PO-Revision-Date: 2023-08-06 19:25+0000\n"
 "Last-Translator: Daniel Plakhotich <daniel.plakhotich@gmail.com>\n"
 "Language-Team: Bulgarian <https://hosted.weblate.org/projects/dpscreenocr/"
@@ -631,39 +631,47 @@ msgctxt "language"
 msgid "Code"
 msgstr "Код"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel…"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the installation?"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue installation"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel installation"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the update?"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue updating"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel update"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while installing languages"
+msgstr ""
+
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while updating languages"
+msgstr ""
+
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Installing “{name}” ({current}/{total})"
 msgstr ""
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Updating “{name}” ({current}/{total})"
 msgstr ""
 
@@ -723,14 +731,6 @@ msgid "Update"
 msgstr ""
 
 #: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while installing languages"
-msgstr ""
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while updating languages"
-msgstr ""
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
 msgid "Remove…"
 msgstr ""
 
@@ -755,10 +755,6 @@ msgstr ""
 #: src/ui/qt/main.cpp
 msgid "{app_name} is already running"
 msgstr ""
-
-#: src/ui/qt/main_window.cpp
-msgid "Recognition ({current_job}/{total_jobs})"
-msgstr "Разпознаване ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgctxt "ui_tab"
@@ -890,6 +886,10 @@ msgid_plural ""
 "often than once every {count} days"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/ui/qt/main_window.cpp
+msgid "Recognition ({current_job}/{total_jobs})"
+msgstr "Разпознаване ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgid "Please install languages"

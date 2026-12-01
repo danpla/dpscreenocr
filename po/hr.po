@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: dpScreenOCR\n"
 "Report-Msgid-Bugs-To: https://github.com/danpla/dpscreenocr/issues\n"
-"POT-Creation-Date: 2026-06-12 02:27+0200\n"
+"POT-Creation-Date: 2026-12-01 23:36+0100\n"
 "PO-Revision-Date: 2026-05-10 15:11+0000\n"
 "Last-Translator: Milo Ivir <mail@milotype.de>\n"
 "Language-Team: Croatian <https://hosted.weblate.org/projects/dpscreenocr/"
@@ -620,39 +620,47 @@ msgctxt "language"
 msgid "Code"
 msgstr "Kȏd"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel…"
 msgstr "Odustani …"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the installation?"
 msgstr "Stvarno želiš prekinuti instalaciju?"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue installation"
 msgstr "Nastavi instalaciju"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel installation"
 msgstr "Prekini instalaciju"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Are you sure you want to cancel the update?"
 msgstr "Stvarno želiš prekinuti aktualiziranje?"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Continue updating"
 msgstr "Nastavi aktualiziranje"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Cancel update"
 msgstr "Prekini aktualiziranje"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while installing languages"
+msgstr "Dogodila se greška tijekom instaliranja jezika"
+
+#: src/ui/qt/lang_manager/install.cpp
+msgid "An error occurred while updating languages"
+msgstr "Dogodila se greška tijekom aktualiziranja jezika"
+
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Installing “{name}” ({current}/{total})"
 msgstr "Instalira se „{name}” ({current}/{total})"
 
-#: src/ui/qt/lang_manager/install_progress_dialog.cpp
+#: src/ui/qt/lang_manager/install.cpp
 msgid "Updating “{name}” ({current}/{total})"
 msgstr "Aktualizira se „{name}” ({current}/{total})"
 
@@ -713,14 +721,6 @@ msgid "Update"
 msgstr "Aktualiziraj"
 
 #: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while installing languages"
-msgstr "Dogodila se greška tijekom instaliranja jezika"
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
-msgid "An error occurred while updating languages"
-msgstr "Dogodila se greška tijekom aktualiziranja jezika"
-
-#: src/ui/qt/lang_manager/lang_manager_page.cpp
 msgid "Remove…"
 msgstr "Ukloni …"
 
@@ -746,10 +746,6 @@ msgstr "Provjeri mrežnu vezu i pokušaj ponovo."
 #: src/ui/qt/main.cpp
 msgid "{app_name} is already running"
 msgstr "Program {app_name} je već pokrenut"
-
-#: src/ui/qt/main_window.cpp
-msgid "Recognition ({current_job}/{total_jobs})"
-msgstr "Prepoznavanje ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgctxt "ui_tab"
@@ -894,6 +890,10 @@ msgstr[1] ""
 msgstr[2] ""
 "{app_name} će automatski tražiti nove verzije pri pokretanju, ali ne češće "
 "od jednom svakih {count} dana"
+
+#: src/ui/qt/main_window.cpp
+msgid "Recognition ({current_job}/{total_jobs})"
+msgstr "Prepoznavanje ({current_job}/{total_jobs})"
 
 #: src/ui/qt/main_window.cpp
 msgid "Please install languages"
