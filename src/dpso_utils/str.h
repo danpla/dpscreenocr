@@ -9,16 +9,10 @@
 namespace dpso::str {
 
 
-// is*() functions are replacements for routines from ctype.h. Unlike
-// the ctype counterparts, they are locale-independent and prevent you
-// from getting undefined behavior by forgetting to add a cast from
-// char to unsigned char (the behavior of ctype routines is undefined
-// if the passed value is neither equal to EOF nor presentable as
-// unsigned char).
-
-
-bool isBlank(unsigned char c);
-bool isSpace(unsigned char c);
+// is*() functions are locale-independent replacements for routines
+// from ctype.h.
+bool isBlank(char c);
+bool isSpace(char c);
 
 
 int cmpIgnoreCase(std::string_view a, std::string_view b);
@@ -28,12 +22,9 @@ bool startsWith(std::string_view s, std::string_view other);
 bool endsWith(std::string_view s, std::string_view other);
 
 
-std::string_view trimLeft(
-    std::string_view s, bool (&pred)(unsigned char c));
-std::string_view trimRight(
-    std::string_view s, bool (&pred)(unsigned char c));
-std::string_view trim(
-    std::string_view s, bool (&pred)(unsigned char c));
+std::string_view trimLeft(std::string_view s, bool (&pred)(char c));
+std::string_view trimRight(std::string_view s, bool (&pred)(char c));
+std::string_view trim(std::string_view s, bool (&pred)(char c));
 
 
 std::string justifyLeft(

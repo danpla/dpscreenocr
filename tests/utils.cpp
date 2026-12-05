@@ -54,7 +54,9 @@ std::string escapeStr(std::string_view str)
             else
                 result +=
                     "\\x"
-                    + str::justifyRight(str::toStr(c, 16), 2, '0');
+                    + str::justifyRight(
+                        str::toStr(static_cast<unsigned char>(c), 16),
+                        2, '0');
             break;
         }
 

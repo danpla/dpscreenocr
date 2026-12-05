@@ -13,20 +13,20 @@
 namespace dpso::str {
 
 
-bool isBlank(unsigned char c)
+bool isBlank(char c)
 {
     return c == '\t' || c == ' ';
 }
 
 
-bool isSpace(unsigned char c)
+bool isSpace(char c)
 {
     static const std::string_view spaces{" \f\n\r\t\v"};
     return spaces.find(c) != spaces.npos;
 }
 
 
-static unsigned char toLower(unsigned char c)
+static char toLower(char c)
 {
     if (c < 'A' || c > 'Z')
         return c;
@@ -38,9 +38,13 @@ static unsigned char toLower(unsigned char c)
 static int cmpIgnoreCase(
     std::string_view a, std::string_view b, std::size_t len)
 {
-    for (std::size_t i{}; i < len; ++i)
-        if (const auto d = toLower(a[i]) - toLower(b[i]); d != 0)
-            return d;
+    for (std::size_t i{}; i < len; ++i) {
+        const auto diff =
+            static_cast<unsigned char>(toLower(a[i]))
+            - static_cast<unsigned char>(toLower(b[i]));
+        if (diff != 0)
+            return diff;
+    }
 
     return 0;
 }
@@ -84,8 +88,7 @@ bool endsWith(std::string_view s, std::string_view other)
 }
 
 
-std::string_view trimLeft(
-    std::string_view s, bool (&pred)(unsigned char c))
+std::string_view trimLeft(std::string_view s, bool (&pred)(char c))
 {
     std::size_t n{};
     while (n < s.size() && pred(s[n]))
@@ -94,8 +97,7 @@ std::string_view trimLeft(
 }
 
 
-std::string_view trimRight(
-    std::string_view s, bool (&pred)(unsigned char c))
+std::string_view trimRight(std::string_view s, bool (&pred)(char c))
 {
     auto n = s.size();
     while (n > 0 && pred(s[n - 1]))
@@ -104,8 +106,7 @@ std::string_view trimRight(
 }
 
 
-std::string_view trim(
-    std::string_view s, bool (&pred)(unsigned char c))
+std::string_view trim(std::string_view s, bool (&pred)(char c))
 {
     return trimLeft(trimRight(s, pred), pred);
 }

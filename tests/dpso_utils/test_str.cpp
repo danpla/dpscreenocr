@@ -56,6 +56,8 @@ void testCmpIgnoreCase()
         {"Foo", "FOO", Order::equal},
         {"Foo", "FOOBar", Order::less},
         {"FOOBar", "Foo", Order::greater},
+        {"a", "\xff", Order::less},
+        {"\xff", "a", Order::greater},
     };
 
     for (const auto& test : tests) {
