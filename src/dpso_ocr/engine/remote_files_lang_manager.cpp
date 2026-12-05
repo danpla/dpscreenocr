@@ -116,17 +116,17 @@ void RemoteFilesLangManager::fetchExternalLangs()
 void RemoteFilesLangManager::installLang(
     int langIdx, const ProgressHandler& progressHandler)
 {
+    auto& langInfo = langInfos[langIdx];
+
+    if (langInfo.state == LangState::installed)
+        return;
+
     try {
         os::makeDirs(dataDir);
     } catch (os::Error& e) {
         throw LangManagerError{str::format(
             "Can't create directory \"{}\": {}", dataDir, e.what())};
     }
-
-    auto& langInfo = langInfos[langIdx];
-
-    assert(!langInfo.url.empty());
-    assert(langInfo.size.external >= 0);
 
     const auto filePath = getFilePath(langInfo.code);
 
@@ -145,6 +145,8 @@ void RemoteFilesLangManager::installLang(
     // getSha256HexDigestWithCaching().
     Sha256 sha256;
     bool canceled{};
+
+    assert(langInfo.size.external >= 0);
 
     try {
         net::downloadFile(
@@ -166,7 +168,8 @@ void RemoteFilesLangManager::installLang(
                 // field) is unavailable, fall back to the size from
                 // the JSON info. We don't rely on the JSON size
                 // unconditionally, as it may be outdated (e.g., when
-                // the file is updated after JSON is fetched).
+                // the file on the server is updated after JSON is
+                // fetched).
                 const auto size = totalSize.value_or(
                     langInfo.size.external);
 
@@ -206,6 +209,11 @@ void RemoteFilesLangManager::installLang(
 
 void RemoteFilesLangManager::removeLang(int langIdx)
 {
+    auto& langInfo = langInfos[langIdx];
+
+    if (langInfo.state == LangState::notInstalled)
+        return;
+
     const auto filePath = getFilePath(langInfos[langIdx].code);
 
     try {
@@ -215,7 +223,7 @@ void RemoteFilesLangManager::removeLang(int langIdx)
             "Can't remove \"{}\": {}", filePath, e.what())};
     }
 
-    if (auto& langInfo = langInfos[langIdx]; !langInfo.url.empty()) {
+    if (langInfo.size.external != -1) {
         langInfo.state = LangState::notInstalled;
         langInfo.size.local = -1;
     } else
@@ -316,10 +324,7 @@ void RemoteFilesLangManager::mergeRemoteLang(
     // Old remote langs should be cleared before adding new ones.
     assert(langInfo.state == LangState::installed);
 
-    assert(langInfo.size.external == -1);
     langInfo.size.external = remoteLangInfo.size;
-
-    assert(langInfo.url.empty());
     langInfo.url = remoteLangInfo.url;
 
     // As an optimization, don't calculate SHA-256 if file sizes are

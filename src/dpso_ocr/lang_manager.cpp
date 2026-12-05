@@ -494,6 +494,16 @@ bool dpsoOcrLangManagerStartInstall(
                     langManager->installProgress = -1;
                 }};
 
+            // If external languages are not loaded, all cached
+            // languages have the ::installed state, but the state of
+            // the language in LangManager can be ::updateAvailable.
+            // Skip installation so that we don't start an update when
+            // the public state says that the language is already
+            // installed, but still make the execute() call so that
+            // the install status is consistently set to "success".
+            if (*lang->state.getLock() == LangState::installed)
+                return;
+
             const auto baseLangIdx = getLangIdx(
                 *langManager->langManager, lang->code);
             assert(baseLangIdx);
@@ -568,26 +578,16 @@ bool dpsoOcrLangManagerRemoveLang(
         return false;
     }
 
-    if (*lang->state.getLock() == LangState::notInstalled)
-        return true;
-
     const auto baseLangIdx = getLangIdx(
         *langManager->langManager, lang->code);
 
-    // Fetching external languages cannot implicitly "remove" locally
-    // available ones from LangManager. Since we rejected the language
-    // with the "not installed" state, we now have a guarantee that
+    // Fetching external languages cannot implicitly remove local
+    // languages from LangManager. Since we clear external languages
+    // before starting fetching, we now have a guarantee that
     // LangManager includes all languages from the
     // DpsoOcrLangManager::langs list, even if there was no
     // dpsoOcrLangManagerLoadFetchedExternalLangs() call.
     assert(baseLangIdx);
-
-    // Only LangManager knows if a language with the "installed" state
-    // will turn to "not installed" or be removed from the list. We
-    // will detect this implicitly by the list length so that we don't
-    // have to reload whole DpsoOcrLangManager::langs.
-    const auto numLangsBefore =
-        langManager->langManager->getNumLangs();
 
     try {
         langManager->langManager->removeLang(*baseLangIdx);
@@ -596,10 +596,17 @@ bool dpsoOcrLangManagerRemoveLang(
         return false;
     }
 
-    if (langManager->langManager->getNumLangs() == numLangsBefore)
-        lang->state = langManager->langManager->getLangState(
-            *baseLangIdx);
-    else
+    // To avoid reloading the entire DpsoOcrLangManager::langs,
+    // synchronize the current language manually.
+    if (lang->size.getLock()->external != -1) {
+        lang->state = LangState::notInstalled;
+        lang->size.getLock()->local = -1;
+    } else
+        // If external languages are not loaded, all cached languages
+        // have the ::installed state and the external size equal to
+        // -1, so removing a language should unconditionally remove it
+        // from DpsoOcrLangManager::langs, even if LangManager kept it
+        // because its state changed to ::notInstalled.
         langManager->langs.erase(
             langManager->langs.begin() + langIdx);
 

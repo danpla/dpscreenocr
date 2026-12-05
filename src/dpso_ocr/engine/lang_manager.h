@@ -42,19 +42,17 @@ public:
     // See dpsoOcrLangManagerStartFetchExternalLangs() and
     // dpsoOcrLangManagerLoadFetchedExternalLangs().
     //
-    // Before doing the actual fetching, the method should remove the
-    // previously fetched languages from the list, so that in case of
-    // an error LangManager will be in the same state as when it was
-    // created (i.e., containing only locally available languages with
-    // the LangState::installed state).
+    // The method doesn't have to be exception-safe: if an exception
+    // is thrown during merging new fetched languages over the list of
+    // local languages, the LangManager may be left with the list that
+    // is only partially updated with external languages.
     //
     // Throws LangManagerError.
     virtual void fetchExternalLangs() = 0;
 
     // See dpsoOcrLangManagerStartInstall().
     //
-    // The method will not be called for a language with the
-    // LangState::installed state.
+    // Does nothing if the language state is LangState::installed.
     //
     // Throws LangManagerError.
     virtual void installLang(
@@ -62,8 +60,7 @@ public:
 
     // See dpsoOcrLangManagerRemoveLang().
     //
-    // The method will not be called for a language with the
-    // LangState::notInstalled state.
+    // Does nothing if the language state is LangState::notInstalled.
     //
     // Throws LangManagerError.
     virtual void removeLang(int langIdx) = 0;
