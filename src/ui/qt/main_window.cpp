@@ -200,6 +200,15 @@ void MainWindow::closeEvent(QCloseEvent* event)
 
     quitRequested = false;
 
+    // When a modal window is active, Qt ignores attempts to close the
+    // main window via the header button or the taskbar entry. We
+    // still need an explicit check so that attempts to close the
+    // window via the tray icon menu item are ignored as well.
+    if (QApplication::activeModalWidget()) {
+        event->ignore();
+        return;
+    }
+
     if (dpsoOcrHasPendingResults(ocr.get())
             && !confirmQuitWhileOcrIsActive(this)) {
         event->ignore();
