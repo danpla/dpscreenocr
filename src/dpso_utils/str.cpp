@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <charconv>
 #include <climits>
+#include <clocale>
 #include <cstdint>
 #include <optional>
 
@@ -185,29 +186,31 @@ std::string toStr(unsigned long long v, int base)
 
 // At the time of writing, not all compilers have support for the
 // floating-point std::to_chars overloads, so we use std::to_string
-// and manually replace a decimal comma (if emitted by the current
-// locale) with a period.
+// and manually replace the current locale's decimal separator with a
+// period.
 static std::string doubleToStr(double v)
 {
     auto result = std::to_string(v);
 
+    // The standard guarantees that decimal_point is not empty.
+    const std::string_view sep{localeconv()->decimal_point};
+
+    const auto sepPos = result.find(sep);
+    if (sepPos == result.npos)
+        return result;
+
     const auto lastNonzero = result.find_last_not_of('0');
-    const auto sep = result.find_last_of(".,", lastNonzero);
+    if (lastNonzero != result.npos) {
+        if (sepPos + sep.size() == lastNonzero + 1) {
+            // Only zeros after the decimal separator.
+            result.resize(sepPos);
+            return result;
+        }
 
-    if (sep == result.npos)
-        return result;
-
-    if (sep == lastNonzero) {
-        // Only zeros after the decimal separator.
-        result.resize(sep);
-        return result;
+        result.resize(lastNonzero + 1);
     }
 
-    result[sep] = '.';
-
-    if (lastNonzero != result.npos)
-        result.resize(lastNonzero + 1);
-
+    result.replace(sepPos, sep.size(), 1, '.');
     return result;
 }
 
