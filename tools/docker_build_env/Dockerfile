@@ -555,10 +555,10 @@ RUN \
 
 # Jansson
 RUN \
-    VERSION="2.14" \
+    VERSION="2.15.1" \
     && BASE="jansson-$VERSION" \
     && ARCHIVE="$BASE.tar.bz2" \
-    && ARCHIVE_SHA256="fba956f27c6ae56ce6dfd52fbf9d20254aad42821f74fa52f83957625294afb9" \
+    && ARCHIVE_SHA256="f9aa4b3ec8496fee69db94f06f3d76fd4a26b012ee9bf1e917078c2cd2841881" \
     && wget \
         --progress=dot:mega \
         "https://github.com/akheron/jansson/releases/download/v$VERSION/$ARCHIVE" \
@@ -571,6 +571,7 @@ RUN \
     && rm "$ARCHIVE" \
     && (cd "$BASE" \
         && ./configure \
+            --disable-dtoa \
             --enable-silent-rules \
         && make -j$(nproc) \
         && make install-strip) \
