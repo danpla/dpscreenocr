@@ -26,9 +26,9 @@ private:
         static constexpr auto blockSize = 64;
 
         std::uint32_t state[stateSize];
-        std::uint64_t numTransformedBytes;
+        std::uint64_t numTransformedBytes{};
         std::uint8_t buf[blockSize];
-        std::uint32_t bufLen;
+        std::uint32_t bufLen{};
 
         void transform(const std::uint8_t block[blockSize]);
     };

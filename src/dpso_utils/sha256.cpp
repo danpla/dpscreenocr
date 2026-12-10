@@ -40,45 +40,45 @@ const std::uint32_t k[64]{
 };
 
 
-inline std::uint32_t rotR(std::uint32_t v, int n)
+std::uint32_t rotR(std::uint32_t v, int n)
 {
     return v >> n | v << (32 - n);
 }
 
 
-inline std::uint32_t ch(
+std::uint32_t ch(
     std::uint32_t x, std::uint32_t y, std::uint32_t z)
 {
     return (x & y) ^ (~x & z);
 }
 
 
-inline std::uint32_t maj(
+std::uint32_t maj(
     std::uint32_t x, std::uint32_t y, std::uint32_t z)
 {
     return (x & y) ^ (x & z) ^ (y & z);
 }
 
 
-inline std::uint32_t bSig0(std::uint32_t x)
+std::uint32_t bSig0(std::uint32_t x)
 {
     return rotR(x, 2) ^ rotR(x, 13) ^ rotR(x, 22);
 }
 
 
-inline std::uint32_t bSig1(std::uint32_t x)
+std::uint32_t bSig1(std::uint32_t x)
 {
     return rotR(x, 6) ^ rotR(x, 11) ^ rotR(x, 25);
 }
 
 
-inline std::uint32_t sSig0(std::uint32_t x)
+std::uint32_t sSig0(std::uint32_t x)
 {
     return rotR(x, 7) ^ rotR(x, 18) ^ (x >> 3);
 }
 
 
-inline std::uint32_t sSig1(std::uint32_t x)
+std::uint32_t sSig1(std::uint32_t x)
 {
     return rotR(x, 17) ^ rotR(x, 19) ^ (x >> 10);
 }
@@ -92,9 +92,6 @@ Sha256::Context::Context()
     : state{
         0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
         0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19}
-    , numTransformedBytes{}
-    , buf{}
-    , bufLen{}
 {
 }
 
