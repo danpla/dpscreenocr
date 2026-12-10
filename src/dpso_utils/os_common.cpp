@@ -2,6 +2,7 @@
 
 #include <cstring>
 #include <filesystem>
+#include <limits>
 #include <optional>
 #include <system_error>
 
@@ -98,12 +99,21 @@ std::int64_t getFileSize(std::string_view filePath)
     std::error_code ec;
     const auto result = fs::file_size(fs::u8path(filePath), ec);
     check("fs::file_size", ec);
+
+    if (result > static_cast<std::uintmax_t>(
+            std::numeric_limits<std::int64_t>::max()))
+        throw Error{str::format(
+            "File size ({}) does not fit in int64_t", result)};
+
     return result;
 }
 
 
 void resizeFile(std::string_view filePath, std::int64_t newSize)
 {
+    if (newSize < 0)
+        throw Error{"newSize < 0"};
+
     std::error_code ec;
     fs::resize_file(fs::u8path(filePath), newSize, ec);
     check("fs::resize_file", ec);
@@ -147,6 +157,17 @@ std::string loadData(std::string_view filePath)
         throw Error{str::format("os::getFileSize(): {}", e.what())};
     }
 
+    std::string result;
+
+    // std::string::resize() throws std::length_error if the new size
+    // > max_size(), but we still need an explicit check to also
+    // prevent a possible unsigned wrap-around on platforms where
+    // std::string::size_type is 32-bit wide.
+    if (result.max_size() < static_cast<std::uint64_t>(fileSize))
+        throw Error{str::format(
+            "File size ({}) exceeds std::string size limit ({})",
+            fileSize, result.max_size())};
+
     std::optional<FileStream> file;
     try {
         file.emplace(filePath, FileStream::Mode::read);
@@ -157,8 +178,11 @@ std::string loadData(std::string_view filePath)
             "FileStream(..., Mode::read): {}", e.what())};
     }
 
-    std::string result;
-    result.resize(fileSize);
+    try {
+        result.resize(fileSize);
+    } catch (std::bad_alloc&) {
+        throw Error{str::format("Can't allocate {} bytes", fileSize)};
+    }
 
     try {
         read(*file, result.data(), result.size());
