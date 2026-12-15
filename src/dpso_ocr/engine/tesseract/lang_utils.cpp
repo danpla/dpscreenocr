@@ -83,30 +83,46 @@ std::vector<std::string> getAvailableLangs(std::string_view dataDir)
 
     std::vector<std::string> result;
 
-    std::error_code ec;
+    const auto processDirEntry =
+    [&result, &dataDirPath](const fs::directory_entry& entry)
+    {
+        if (entry.path().extension() != traineddataExt)
+            return;
+
+        auto lang = entry.path().lexically_relative(dataDirPath)
+            .replace_extension().u8string();
+        if (!isIgnoredLang(lang))
+            result.push_back(std::move(lang));
+    };
+
     // Like TessBaseAPI::GetAvailableLanguagesAsVector(), we collect
     // languages recursively, but in practice this only makes sense on
     // Unix-like systems when using the default data dir path (i.e.,
     // when using languages from the system package manager), because
     // on certain OS distributions, some languages are actually placed
     // in subdirectories (e.g., "script/").
-    for (const auto& entry : fs::recursive_directory_iterator{
-            dataDirPath,
-            fs::directory_options::skip_permission_denied,
-            ec}) {
-        if (entry.path().extension() != traineddataExt)
-            continue;
+    std::error_code ec;
+    fs::recursive_directory_iterator iter{
+        dataDirPath,
+        fs::directory_options::skip_permission_denied,
+        ec};
+    if (ec) {
+        if (ec == std::errc::no_such_file_or_directory)
+            return result;
 
-        auto lang = entry.path().lexically_relative(dataDirPath)
-            .replace_extension().u8string();
-        if (!isIgnoredLang(lang))
-            result.push_back(std::move(lang));
+        throw Error{str::format(
+            "Can't create directory iterator: {}", ec.message())};
     }
 
-    if (ec && ec != std::errc::no_such_file_or_directory)
-        throw Error{str::format(
-            "Directory \"{}\" iterator error: {}",
-            dataDir, ec.message())};
+    for (const fs::recursive_directory_iterator end{}; iter != end;) {
+        processDirEntry(*iter);
+
+        iter.increment(ec);
+        if (ec)
+            throw Error{str::format(
+                "Can't increment directory iterator: {}",
+                ec.message())};
+    }
 
     return result;
 }
