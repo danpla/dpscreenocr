@@ -89,6 +89,9 @@ std::vector<std::string> getAvailableLangs(std::string_view dataDir)
         if (entry.path().extension() != traineddataExt)
             return;
 
+        if (std::error_code ec; !entry.is_regular_file(ec) || ec)
+            return;
+
         auto lang = entry.path().lexically_relative(dataDirPath)
             .replace_extension().u8string();
         if (!isIgnoredLang(lang))
