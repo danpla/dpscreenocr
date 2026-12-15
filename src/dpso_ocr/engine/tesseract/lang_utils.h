@@ -21,7 +21,7 @@ bool isIgnoredLang(std::string_view lang);
 // Unix-like systems when using the system-wide Tesseract library and
 // language files. This path is typically configured by the package
 // maintainers and can therefore differ between OS distributions.
-const std::string& getDefaultDataDir();
+std::string getDefaultDataDir();
 
 
 // Returns languages from TessBaseAPI::GetAvailableLanguagesAsVector,

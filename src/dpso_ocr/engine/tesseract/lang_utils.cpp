@@ -29,7 +29,7 @@ bool isIgnoredLang(std::string_view lang)
 }
 
 
-const std::string& getDefaultDataDir()
+std::string getDefaultDataDir()
 {
     // Both GetDatapath() and GetAvailableLanguagesAsVector() use a
     // data path calculated by the last Init(), so we have to call
@@ -40,16 +40,9 @@ const std::string& getDefaultDataDir()
     // workaround, we don't check Init() for errors: it will fail if
     // "eng" is unavailable, but the path will still be calculated and
     // stored in TessBaseAPI.
-
-    static std::string result;
-
-    if (result.empty()) {
-        ::tesseract::TessBaseAPI tess;
-        tess.Init("", nullptr);
-        result = tess.GetDatapath();
-    }
-
-    return result;
+    ::tesseract::TessBaseAPI tess;
+    tess.Init("", nullptr);
+    return tess.GetDatapath();
 }
 
 
