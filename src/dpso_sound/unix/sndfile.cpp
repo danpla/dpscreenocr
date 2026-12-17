@@ -94,7 +94,7 @@ AudioData loadAudioData(const char* filePath)
 {
     const auto& libSndfile = LibSndfile::get();
 
-    LibSndfile::INFO info;
+    LibSndfile::INFO info{};
     SndfileUPtr sndfile{
         libSndfile.open(filePath, LibSndfile::M_READ, &info),
         SndfileCloser{libSndfile}};
