@@ -346,6 +346,7 @@ RUN \
             -no-feature-codecs \
             -no-feature-colordialog \
             -no-feature-colornames \
+            -no-feature-columnview \
             -no-feature-commandlinkbutton \
             -no-feature-concurrent \
             -no-feature-datetimeedit \
@@ -355,6 +356,7 @@ RUN \
             -no-feature-dom \
             -no-feature-dtls \
             -no-feature-effects \
+            -no-feature-errormessage \
             -no-feature-fontcombobox \
             -no-feature-fontdialog \
             -no-feature-formlayout \
@@ -371,10 +373,12 @@ RUN \
             -no-feature-imageformat_jpeg \
             -no-feature-imageformat_ppm \
             -no-feature-imageformatplugin \
+            -no-feature-inputdialog \
             -no-feature-itemmodeltester \
             -no-feature-lcdnumber \
             -no-feature-listwidget \
             -no-feature-localserver \
+            -no-feature-mainwindow \
             -no-feature-mdiarea \
             -no-feature-mimetype \
             -no-feature-movie \
@@ -397,6 +401,7 @@ RUN \
             -no-feature-sqlmodel \
             -no-feature-statemachine \
             -no-feature-style-stylesheet \
+            -no-feature-style-windows \
             -no-feature-syntaxhighlighter \
             -no-feature-tableview \
             -no-feature-tablewidget \
