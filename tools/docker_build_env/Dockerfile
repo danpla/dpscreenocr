@@ -123,9 +123,9 @@ RUN \
 # Pandoc on Ubuntu 14.04 is too old: it works, but the rendered HTML
 # looks weird compared to newer versions.
 RUN \
-    VERSION="3.1.8" \
+    VERSION="3.1.13" \
     && DEB="pandoc-$VERSION-1-amd64.deb" \
-    && DEB_SHA256="b9755f35abc652bf8a64a4fa134babba4921f45d8a43bb9b88fed50f62b31622" \
+    && DEB_SHA256="b51029afd2e302679aabb9464cd96bda378145d48bb853bd32d93c57b93a293d" \
     && wget \
         --progress=dot:mega \
         "https://github.com/jgm/pandoc/releases/download/$VERSION/$DEB" \
