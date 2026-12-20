@@ -150,10 +150,10 @@ RUN \
 # https://github.com/moby/moby/issues/13451
 # https://bugzilla.yoctoproject.org/show_bug.cgi?id=7338
 RUN \
-    VERSION="0.22" \
+    VERSION="1.0" \
     && BASE="gettext-$VERSION" \
     && ARCHIVE="$BASE.tar.xz" \
-    && ARCHIVE_SHA256="0e60393a47061567b46875b249b7d2788b092d6457d656145bb0e7e6a3e26d93" \
+    && ARCHIVE_SHA256="71132a3fb71e68245b8f2ac4e9e97137d3e5c02f415636eb508ae607bc01add7" \
     && wget \
         --progress=dot:mega \
         "https://ftp.gnu.org/pub/gnu/gettext/$ARCHIVE" \
@@ -167,6 +167,7 @@ RUN \
     && (cd "$BASE" \
         && ./configure \
             --enable-silent-rules \
+            --disable-nls \
             --disable-java \
             --disable-openmp \
             --without-emacs \
