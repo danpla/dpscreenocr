@@ -375,6 +375,7 @@ RUN \
             -no-feature-imageformatplugin \
             -no-feature-inputdialog \
             -no-feature-itemmodeltester \
+            -no-feature-keysequenceedit \
             -no-feature-lcdnumber \
             -no-feature-listwidget \
             -no-feature-localserver \
@@ -393,13 +394,16 @@ RUN \
             -no-feature-printpreviewdialog \
             -no-feature-printpreviewwidget \
             -no-feature-process \
+            -no-feature-progressdialog \
             -no-feature-resizehandler \
             -no-feature-rubberband \
             -no-feature-scroller \
+            -no-feature-sizegrip \
             -no-feature-socks5 \
             -no-feature-splashscreen \
             -no-feature-sqlmodel \
             -no-feature-statemachine \
+            -no-feature-statusbar \
             -no-feature-style-stylesheet \
             -no-feature-style-windows \
             -no-feature-syntaxhighlighter \
