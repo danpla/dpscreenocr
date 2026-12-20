@@ -521,11 +521,21 @@ RUN \
     && rm -rf "$BASE"
 
 # Tesseract
+#
+# In version 5.5.6, Tesseract added support for AVX512 VL and VNNI
+# extensions, but the build-time test for them only checks compiler
+# flags (e.g. -mavx512vnni) and doesn't try to build test programs
+# to ensure that compilation actually works. GCC 9 accepts the flags,
+# so the build system enables compilation of the AVX sources, but the
+# GNU assembler in Ubuntu 14.04 is too old (2.24) and doesn't actually
+# support AVX512-VL/VNNI; for this, we need at least 2.30 (Ubuntu
+# 18.04).
+COPY "include/tesseract-disable-avx512vnni.patch" ./
 RUN \
-    VERSION="5.5.5" \
+    VERSION="5.5.6" \
     && BASE="tesseract-$VERSION" \
     && ARCHIVE="$BASE.tar.gz" \
-    && ARCHIVE_SHA256="b02cf6f37cfc95be5bf7e4b2d39e51997b1ac41f7beb4e2bd16777bb67561c79" \
+    && ARCHIVE_SHA256="0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd" \
     && wget \
         --progress=dot:mega \
         --output-document="$ARCHIVE" \
@@ -538,6 +548,7 @@ RUN \
     && tar -xf "$ARCHIVE" \
     && rm "$ARCHIVE" \
     && (cd "$BASE" \
+        && patch -p1 -i "../tesseract-disable-avx512vnni.patch" \
         && ./autogen.sh \
         && ./configure \
             --disable-doc \

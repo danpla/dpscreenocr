@@ -1,0 +1,20 @@
+diff -Naur a/configure.ac b/configure.ac
+--- a/configure.ac	2026-12-19 19:40:37.000000000 +0100
++++ b/configure.ac	2026-12-20 20:31:28.107915103 +0100
+@@ -160,11 +160,11 @@
+       AC_DEFINE([HAVE_AVX512F], [1], [Enable AVX512F instructions])
+     fi
+ 
+-    AX_CHECK_COMPILE_FLAG([-mavx512vnni -mavx512vl], [avx512vnni=true], [avx512vnni=false], [$WERROR])
+-    AM_CONDITIONAL([HAVE_AVX512VNNI], $avx512vnni)
+-    if $avx512vnni; then
+-      AC_DEFINE([HAVE_AVX512VNNI], [1], [Enable AVX512VNNI instructions])
+-    fi
++    ## AX_CHECK_COMPILE_FLAG([-mavx512vnni -mavx512vl], [avx512vnni=true], [avx512vnni=false], [$WERROR])
++    ## AM_CONDITIONAL([HAVE_AVX512VNNI], $avx512vnni)
++    ## if $avx512vnni; then
++    ##   AC_DEFINE([HAVE_AVX512VNNI], [1], [Enable AVX512VNNI instructions])
++    ## fi
+ 
+     AX_CHECK_COMPILE_FLAG([-mfma], [fma=true], [fma=false], [$WERROR])
+     AM_CONDITIONAL([HAVE_FMA], $fma)
