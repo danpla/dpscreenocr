@@ -46,7 +46,6 @@ RUN \
     && apt-get -y update \
     && apt-get -y install \
         automake \
-        ccache \
         g++-9 \
         gcc-9 \
         libcurl4-openssl-dev \
