@@ -100,12 +100,12 @@ RUN \
 
 # CMake
 #
-# Ubuntu 14.04 has a cmake3 package of version 3.5, but we need at
-# least 3.16.
+# Ubuntu 14.04 has a cmake3 package of version 3.5, but we need a
+# newer version.
 RUN \
-    VERSION="3.27.4" \
+    VERSION="3.22.6" \
     && INSTALLER="cmake-$VERSION-linux-x86_64.sh" \
-    && INSTALLER_SHA256="3c1af5d2375b00d0969b7295cfcd65c02e38ffc0629539ae40f0a46f8fec462b" \
+    && INSTALLER_SHA256="e61f13c645099ec25e534637666f823a66f7208aa2c15d8a0bf23277c3620bf2" \
     && wget \
         --progress=dot:mega \
         "https://github.com/Kitware/CMake/releases/download/v$VERSION/$INSTALLER" \
