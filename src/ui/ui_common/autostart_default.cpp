@@ -1,6 +1,11 @@
 #include "autostart_default.h"
 
-#include <iterator>
+#include <array>
+#include <string>
+
+#include "dpso_utils/error_get.h"
+#include "dpso_utils/error_set.h"
+#include "dpso_utils/str.h"
 
 #include "app_info.h"
 #include "cmdline_opts.h"
@@ -10,10 +15,26 @@
 
 UiAutostart* uiAutostartCreateDefault(void)
 {
-    const char* args[]{ui::getExePath().c_str(), ui::cmdLineOptHide};
+    const std::array args{
+        ui::getExePath().c_str(), ui::cmdLineOptHide};
 
     const UiAutostartArgs autostartArgs{
-        uiAppName, uiAppFileName, args, std::size(args)};
+        uiAppName, uiAppFileName, args.data(), args.size()};
 
-    return uiAutostartCreate(&autostartArgs);
+    if (auto* result = uiAutostartCreate(&autostartArgs))
+        return result;
+
+    std::string argsStr{"{"};
+    for (auto iter = args.begin(); iter < args.end(); ++iter) {
+        if (iter > args.begin())
+            argsStr += ", ";
+
+        argsStr += dpso::str::format("\"{}\"", *iter);
+    }
+    argsStr += '}';
+
+    dpso::setError(
+        "uiAutostartCreate({{\"{}\", \"{}\", {}}}): {}",
+        uiAppName, uiAppFileName, argsStr, dpsoGetError());
+    return {};
 }

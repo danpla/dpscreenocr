@@ -2,9 +2,16 @@
 
 #include <cassert>
 
+#include "dpso_utils/error_get.h"
+#include "dpso_utils/error_set.h"
+#include "dpso_utils/str.h"
+
 #include "app_info.h"
 #include "ocr_default_data_dir.h"
 #include "user_agent.h"
+
+
+using namespace dpso;
 
 
 DpsoOcr* dpsoOcrCreateDefault(int engineIdx)
@@ -13,10 +20,20 @@ DpsoOcr* dpsoOcrCreateDefault(int engineIdx)
     dpsoOcrGetEngineInfo(engineIdx, &engineInfo);
 
     const auto dataDir = ui::getDefaultOcrDataDir(engineInfo.id);
-    if (dataDir.empty())
+    if (dataDir.empty()) {
+        setError(
+            "ui::getDefaultOcrDataDir(\"{}\"): {}",
+            engineInfo.id, dpsoGetError());
         return {};
+    }
 
-    return dpsoOcrCreate(engineIdx, dataDir.c_str());
+    auto* result = dpsoOcrCreate(engineIdx, dataDir.c_str());
+    if (!result)
+        setError(
+            "dpsoOcrCreate(..., \"{}\"): {}",
+            dataDir, dpsoGetError());
+
+    return result;
 }
 
 
@@ -28,9 +45,8 @@ static std::string getInfoFileUrl(const DpsoOcrEngineInfo& engineInfo)
     if (result.back() != '/')
         result += '/';
 
-    result += "ocr_engine_data/";
-    result += engineInfo.id;
-    result += "_data.json";
+    result += str::format(
+        "ocr_engine_data/{}_data.json", engineInfo.id);
 
     return result;
 }
@@ -42,12 +58,26 @@ DpsoOcrLangManager* dpsoOcrLangManagerCreateDefault(int engineIdx)
     dpsoOcrGetEngineInfo(engineIdx, &engineInfo);
 
     const auto dataDir = ui::getDefaultOcrDataDir(engineInfo.id);
-    if (dataDir.empty())
+    if (dataDir.empty()) {
+        setError(
+            "ui::getDefaultOcrDataDir(\"{}\"): {}",
+            engineInfo.id, dpsoGetError());
         return {};
+    }
 
-    return dpsoOcrLangManagerCreate(
+    const auto userAgent = ui::getUserAgent();
+    const auto infoFileUrl = getInfoFileUrl(engineInfo);
+
+    auto* result = dpsoOcrLangManagerCreate(
         engineIdx,
         dataDir.c_str(),
-        ui::getUserAgent().c_str(),
-        getInfoFileUrl(engineInfo).c_str());
+        userAgent.c_str(),
+        infoFileUrl.c_str());
+    if (!result)
+        setError(
+            "dpsoOcrLangManagerCreate(..., \"{}\", \"{}\", \"{}\"): "
+            "{}",
+            dataDir, userAgent, infoFileUrl, dpsoGetError());
+
+    return result;
 }

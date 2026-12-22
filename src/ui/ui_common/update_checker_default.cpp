@@ -3,6 +3,9 @@
 #include <cassert>
 #include <string>
 
+#include "dpso_utils/error_get.h"
+#include "dpso_utils/error_set.h"
+
 #include "app_info.h"
 #include "user_agent.h"
 
@@ -12,7 +15,7 @@ static std::string getInfoFileUrl()
     if (!uiUpdateCheckerIsAvailable())
         return {};
 
-    std::string result = uiAppWebsite;
+    std::string result{uiAppWebsite};
     assert(!result.empty());
 
     if (result.back() != '/')
@@ -28,8 +31,15 @@ static std::string getInfoFileUrl()
 
 UiUpdateChecker* uiUpdateCheckerCreateDefault(void)
 {
-    return uiUpdateCheckerCreate(
-        uiAppVersion,
-        ui::getUserAgent().c_str(),
-        getInfoFileUrl().c_str());
+    const auto userAgent = ui::getUserAgent();
+    const auto infoFileUrl = getInfoFileUrl();
+
+    auto* result = uiUpdateCheckerCreate(
+        uiAppVersion, userAgent.c_str(), infoFileUrl.c_str());
+    if (!result)
+        dpso::setError(
+            "uiUpdateCheckerCreate(\"{}\", \"{}\", \"{}\"): {}",
+            uiAppVersion, userAgent, infoFileUrl);
+
+    return result;
 }
