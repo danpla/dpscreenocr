@@ -1,7 +1,6 @@
 #include "engine/tesseract/recognizer.h"
 
 #include <cassert>
-#include <string>
 #include <vector>
 
 #include <tesseract/baseapi.h>
@@ -77,6 +76,8 @@ private:
     std::string sysDataDir;
     ::tesseract::TessBaseAPI tess;
     std::vector<std::string> langCodes;
+    std::vector<int> lastLangIndices;
+    ::tesseract::PageSegMode pageSegMode{};
 
     void reloadLangCodes()
     {
@@ -86,7 +87,11 @@ private:
             throw RecognizerError{str::format(
                 "Can't get available languages: {}", e.what())};
         }
+
+        lastLangIndices.clear();
     }
+
+    void initTess(const std::vector<int>& langIndices);
 };
 
 
@@ -128,58 +133,28 @@ std::string Recognizer::recognize(
     OcrFeatures ocrFeatures,
     const CancelChecker& cancelChecker)
 {
-    std::string tessLangsStr;
-    std::size_t numVerticalLangs{};
+    if (langIndices.empty())
+        throw RecognizerError{"langIndices is empty"};
 
-    for (const auto langIdx : langIndices) {
-        const auto& langCode = langCodes[langIdx];
-
-        if (str::endsWith(langCode, "_vert"))
-            ++numVerticalLangs;
-
-        if (!tessLangsStr.empty())
-            tessLangsStr += '+';
-
-        tessLangsStr += langCode;
+    // Tesseract versions before 5.5.6 have a bug where using a single
+    // language for Init() does not reload languages if this language
+    // was first in the list used for the previous Init(). For
+    // example, Init() with "eng" will do nothing if "eng+deu" was
+    // used before.
+    //
+    // https://github.com/tesseract-ocr/tesseract/issues/4777
+    //
+    // As a workaround, we explicitly reset Tesseract when the
+    // language list changes.
+    if (langIndices != lastLangIndices) {
+        lastLangIndices.clear();
+        initTess(langIndices);
+        lastLangIndices = langIndices;
     }
 
-    if (tess.Init(sysDataDir.c_str(), tessLangsStr.c_str()) != 0)
-        throw RecognizerError{"TessBaseAPI::Init() failed"};
-
-    // Silence "Estimating resolution as ..." and any other debug
-    // messages that Tesseract prints to stderr by default.
-    #ifdef NDEBUG
-    tess.SetVariable(
-        "debug_file",
-        #ifdef __unix__
-        "/dev/null"
-        #elif defined(_WIN32)
-        "nul"
-        #else
-        "" // Default value; Tesseract will print to stderr.
-        #endif
-        );
-    #endif
-
-    ::tesseract::PageSegMode pageSegMode;
-
-    if (ocrFeatures & ocrFeatureTextSegmentation)
-        pageSegMode = ::tesseract::PSM_AUTO;
-    else if (numVerticalLangs == 0)
-        // PSM_SINGLE_BLOCK implies horizontal text.
-        pageSegMode = ::tesseract::PSM_SINGLE_BLOCK;
-    else if (numVerticalLangs == langIndices.size())
-        pageSegMode = ::tesseract::PSM_SINGLE_BLOCK_VERT_TEXT;
-    else
-        // When we have both vertical and horizontal languages,
-        // forcing segmentation is the best we can do: at least
-        // Tesseract will be able to pick the right language based
-        // on the actual orientation of the text in each block.
-        // Using a specific PSM_SINGLE_BLOCK_* instead will 100%
-        // break OCR of text with the opposite orientation.
-        pageSegMode = ::tesseract::PSM_AUTO;
-
-    tess.SetPageSegMode(pageSegMode);
+    tess.SetPageSegMode(
+        ocrFeatures & ocrFeatureTextSegmentation
+        ? ::tesseract::PSM_AUTO : pageSegMode);
 
     tess.SetImage(
         image.data, image.width, image.height, 1, image.pitch);
@@ -193,12 +168,63 @@ std::string Recognizer::recognize(
 
     std::unique_ptr<char[]> text{tess.GetUTF8Text()};
     if (!text)
-        throw RecognizerError{
-            "TessBaseAPI::GetUTF8Text() returned null"};
+        throw RecognizerError{"TessBaseAPI::GetUTF8Text() failed"};
 
     const auto textLen = prettifyText(text.get());
 
     return {text.get(), textLen};
+}
+
+
+void Recognizer::initTess(const std::vector<int>& langIndices)
+{
+    tess.End();
+
+    std::string langsStr;
+    std::size_t numVerticalLangs{};
+
+    for (const auto langIdx : langIndices) {
+        const auto& langCode = langCodes[langIdx];
+
+        if (!langsStr.empty())
+            langsStr += '+';
+
+        langsStr += langCode;
+
+        if (str::endsWith(langCode, "_vert"))
+            ++numVerticalLangs;
+    }
+
+    if (numVerticalLangs == 0)
+        // PSM_SINGLE_BLOCK implies horizontal text.
+        pageSegMode = ::tesseract::PSM_SINGLE_BLOCK;
+    else if (numVerticalLangs == langIndices.size())
+        pageSegMode = ::tesseract::PSM_SINGLE_BLOCK_VERT_TEXT;
+    else
+        // If we have both vertical and horizontal languages, force
+        // automatic segmentation so that Tesseract can pick the right
+        // language based on the actual orientation of text in each
+        // block. Using a specific PSM_SINGLE_BLOCK* instead will
+        // always break OCR of text with the opposite orientation.
+        pageSegMode = ::tesseract::PSM_AUTO;
+
+    if (tess.Init(sysDataDir.c_str(), langsStr.c_str()) != 0)
+        throw RecognizerError{"TessBaseAPI::Init() failed"};
+
+    // Silence "Estimating resolution as ..." and other debug messages
+    // printed to stderr by default.
+    #ifdef NDEBUG
+    tess.SetVariable(
+        "debug_file",
+        #ifdef __unix__
+        "/dev/null"
+        #elif defined(_WIN32)
+        "nul"
+        #else
+        "" // Default value: print to stderr.
+        #endif
+        );
+    #endif
 }
 
 
