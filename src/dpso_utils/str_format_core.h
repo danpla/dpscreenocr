@@ -14,15 +14,11 @@ namespace dpso::str {
 //
 // FindArg can return nullopt if an argument with the given name is
 // not found.
-//
-// The final string is written in chunks to WriteStr:
-//
-//   void writeStr(std::string_view str)
-//
-template<typename FindArg, typename WriteStr>
-void format(
-    std::string_view fmt, FindArg findArg, WriteStr writeStr)
+template<typename FindArg>
+std::string format(std::string_view fmt, FindArg findArg)
 {
+    std::string result;
+
     static const std::string_view braces{"{}"};
 
     while (true) {
@@ -41,36 +37,22 @@ void format(
             if (argPos != brace2Pos)
                 break;
 
-            writeStr(fmt.substr(0, brace2Pos));
+            result.append(fmt, 0, brace2Pos);
         } else if (fmt[brace1Pos] == '{') {
             const std::optional<std::string_view> arg{findArg(
                 fmt.substr(argPos, brace2Pos - argPos))};
             if (arg) {
-                writeStr(fmt.substr(0, brace1Pos));
-                writeStr(*arg);
+                result.append(fmt, 0, brace1Pos);
+                result += *arg;
             } else
-                writeStr(fmt.substr(0, specEndPos));
+                result.append(fmt, 0, specEndPos);
         } else // A }{ pair, possibly with some characters in between.
             break;
 
         fmt.remove_prefix(specEndPos);
     }
 
-    writeStr(fmt);
-}
-
-
-template<typename FindArg>
-std::string format(std::string_view fmt, FindArg findArg)
-{
-    std::string result;
-
-    format(
-        fmt, findArg,
-        [&](std::string_view str)
-        {
-            result.append(str);
-        });
+    result += fmt;
 
     return result;
 }

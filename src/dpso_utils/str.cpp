@@ -8,7 +8,6 @@
 #include <optional>
 
 #include "str_format_core.h"
-#include "str_stdio.h"
 
 
 namespace dpso::str {
@@ -245,10 +244,12 @@ std::string toHex(const void* data, std::size_t size)
 }
 
 
-static auto makeArgLookupFn(
+std::string format(
+    std::string_view fmt,
     std::initializer_list<std::string_view> args)
 {
-    return
+    return format(
+        fmt,
         [iter = args.begin(), end = args.end()]
         (std::string_view name) mutable
         -> std::optional<std::string_view>
@@ -257,29 +258,6 @@ static auto makeArgLookupFn(
                 return *iter++;
 
             return {};
-        };
-}
-
-
-std::string format(
-    std::string_view fmt,
-    std::initializer_list<std::string_view> args)
-{
-    return format(fmt, makeArgLookupFn(args));
-}
-
-
-void print(
-    std::FILE* fp,
-    std::string_view fmt,
-    std::initializer_list<std::string_view> args)
-{
-    format(
-        fmt,
-        makeArgLookupFn(args),
-        [&](std::string_view str)
-        {
-            std::fwrite(str.data(), 1, str.size(), fp);
         });
 }
 
