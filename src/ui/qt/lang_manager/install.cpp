@@ -1,10 +1,11 @@
 #include "lang_manager/install.h"
 
+#include <algorithm>
+
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QFontMetrics>
-#include <QFrame>
-#include <QPainter>
+#include <QLabel>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QVBoxLayout>
@@ -23,46 +24,9 @@ namespace ui::qt::langManager {
 namespace {
 
 
-// We have to write our own label that elides text since QLabel has no
-// such feature.
-class ProgressLabel : public QFrame {
-    Q_OBJECT
-public:
-    QSize minimumSizeHint() const override
-    {
-        return QSize(0, fontMetrics().height());
-    }
-
-    QSize sizeHint() const override
-    {
-        return minimumSizeHint();
-    }
-
-    void setText(const QString& newText)
-    {
-        text = newText;
-        update();
-    }
-protected:
-    void paintEvent(QPaintEvent* event) override
-    {
-        QFrame::paintEvent(event);
-
-        QPainter painter(this);
-        painter.drawText(
-            rect(),
-            Qt::AlignCenter,
-            fontMetrics().elidedText(text, Qt::ElideRight, width()));
-    }
-private:
-    QString text;
-};
-
-
 // Qt already has QProgressDialog, but its default behavior makes it
 // hard (if not impossible) to show confirmation before canceling the
-// operation. It also uses QLabel under the hood, which causes the
-// dialog to dynamically change its width when the new text is set.
+// operation.
 class InstallDialog : public QDialog {
     Q_OBJECT
 public:
@@ -95,13 +59,14 @@ protected:
 private:
     DpsoOcrLangManager* langManager;
     const QList<QByteArray>& langCodes;
-    qsizetype langCodeIdx{-1};
+    qsizetype activeLangCodeIdx{-1};
     InstallMode installMode;
-    ProgressLabel* label;
+    QLabel* label;
     QProgressBar* progressBar;
     int timerId;
 
     bool confirmCancellation();
+    QString getProgressText(qsizetype langCodeIdx);
 };
 
 
@@ -121,7 +86,21 @@ InstallDialog::InstallDialog(
 {
     setWindowTitle(uiAppName);
 
-    label = new ProgressLabel();
+    label = new QLabel();
+    label->setAlignment(Qt::AlignHCenter);
+
+    int maxTextW{};
+    const auto labelFontMetrics = label->fontMetrics();
+    for (qsizetype i{}; i < langCodes.size(); ++i)
+        maxTextW = std::max(
+            maxTextW,
+            // We use size() instead of horizontalAdvance() to support
+            // Qt versions older than 5.11.
+            labelFontMetrics.size(
+                Qt::TextSingleLine, getProgressText(i)).width());
+
+    label->setMinimumWidth(maxTextW);
+
     progressBar = new QProgressBar();
 
     auto* buttonBox = new QDialogButtonBox();
@@ -161,18 +140,19 @@ bool InstallDialog::confirmCancellation()
 
 void InstallDialog::timerEvent(QTimerEvent* /*event*/)
 {
-    Q_ASSERT(langCodeIdx >= -1);
-    Q_ASSERT(langCodeIdx < langCodes.size());
+    Q_ASSERT(activeLangCodeIdx >= -1);
+    Q_ASSERT(activeLangCodeIdx < langCodes.size());
 
-    // Check langCodeIdx to make sure we are going to handle the
+    // Check activeLangCodeIdx to make sure we are going to handle the
     // installation started from InstallDialog rather than somewhere
     // outside.
-    if (langCodeIdx != -1) {
+    if (activeLangCodeIdx != -1) {
         const auto progress = dpsoOcrLangManagerGetInstallProgress(
             langManager);
         if (progress != -1) {
             progressBar->setValue(
-                (langCodeIdx * 100 + progress) / langCodes.size());
+                (activeLangCodeIdx * 100 + progress)
+                / langCodes.size());
             return;
         }
 
@@ -193,15 +173,15 @@ void InstallDialog::timerEvent(QTimerEvent* /*event*/)
         }
     }
 
-    if (langCodeIdx + 1 == langCodes.size()) {
+    if (activeLangCodeIdx + 1 == langCodes.size()) {
         accept();
         return;
     }
 
-    ++langCodeIdx;
+    ++activeLangCodeIdx;
 
     const auto langIdx = dpsoOcrLangManagerGetLangIdx(
-        langManager, langCodes[langCodeIdx].data());
+        langManager, langCodes[activeLangCodeIdx].data());
 
     if (!dpsoOcrLangManagerStartInstall(langManager, langIdx)) {
         showError(this, "Can't start installation", dpsoGetError());
@@ -209,12 +189,22 @@ void InstallDialog::timerEvent(QTimerEvent* /*event*/)
         return;
     }
 
-    const auto* langCode = dpsoOcrLangManagerGetLangCode(
-        langManager, langIdx);
-    const auto* langName = dpsoOcrLangManagerGetLangName(
-        langManager, langIdx);
+    label->setText(getProgressText(activeLangCodeIdx));
+}
 
-    label->setText(strNFormat(
+
+QString InstallDialog::getProgressText(qsizetype langCodeIdx)
+{
+    Q_ASSERT(langCodeIdx >= 0);
+    Q_ASSERT(langCodeIdx < langCodes.size());
+
+    const auto* langCode = langCodes[langCodeIdx].data();
+
+    const auto* langName = dpsoOcrLangManagerGetLangName(
+        langManager,
+        dpsoOcrLangManagerGetLangIdx(langManager, langCode));
+
+    return strNFormat(
         installMode == InstallMode::install
             ? _("Installing \342\200\234{name}\342\200\235 "
                 "({current}/{total})")
@@ -223,7 +213,7 @@ void InstallDialog::timerEvent(QTimerEvent* /*event*/)
         {
             {"name", *langName ? uiTranslate(langName) : langCode},
             {"current", langCodeIdx + 1},
-            {"total", langCodes.size()}}));
+            {"total", langCodes.size()}});
 }
 
 
