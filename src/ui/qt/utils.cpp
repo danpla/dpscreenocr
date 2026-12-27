@@ -89,7 +89,7 @@ QIcon getIcon(const QString &name)
     static const auto sizes = QDir(iconsDir).entryList(QDir::Dirs);
     for (const auto& size : sizes) {
         const QFileInfo fileInfo(
-            QString(iconsDir + "/%1/%2.png").arg(size, name));
+            iconsDir + QString("/%1/%2.png").arg(size, name));
         if (fileInfo.exists())
             icon.addFile(fileInfo.filePath());
     }
