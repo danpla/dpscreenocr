@@ -86,7 +86,8 @@ QIcon getIcon(const QString &name)
         QDir::fromNativeSeparators(uiGetAppDir(UiAppDirData))
         + "/icons";
 
-    static const auto sizes = QDir(iconsDir).entryList(QDir::Dirs);
+    static const auto sizes = QDir(iconsDir).entryList(
+        QDir::Dirs | QDir::NoDotAndDotDot);
     for (const auto& size : sizes) {
         const QFileInfo fileInfo(
             iconsDir + QString("/%1/%2.png").arg(size, name));
