@@ -48,8 +48,7 @@ QString joinInLayoutDirection(
     QString result;
 
     const auto rtl = QApplication::isRightToLeft();
-    // Since Qt 6, size_type switched from int to qsizetype.
-    for (QStringList::size_type i{}; i < list.size(); ++i) {
+    for (qsizetype i{}; i < list.size(); ++i) {
         if (i > 0)
             result.insert(rtl ? 0 : result.size(), separator);
 
