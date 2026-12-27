@@ -66,7 +66,7 @@ private:
     int timerId;
 
     bool confirmCancellation();
-    QString getProgressText(qsizetype langCodeIdx);
+    QString getProgressText(qsizetype langCodeIdx) const;
 };
 
 
@@ -193,7 +193,7 @@ void InstallDialog::timerEvent(QTimerEvent* /*event*/)
 }
 
 
-QString InstallDialog::getProgressText(qsizetype langCodeIdx)
+QString InstallDialog::getProgressText(qsizetype langCodeIdx) const
 {
     Q_ASSERT(langCodeIdx >= 0);
     Q_ASSERT(langCodeIdx < langCodes.size());
