@@ -292,6 +292,7 @@ RUN \
             -release \
             -optimize-size \
             -strip \
+            -no-use-gold-linker \
             -nomake examples \
             -no-glib \
             -no-iconv \
