@@ -340,6 +340,7 @@ RUN \
             -no-feature-columnview \
             -no-feature-commandlinkbutton \
             -no-feature-concurrent \
+            -no-feature-datawidgetmapper \
             -no-feature-datetimeedit \
             -no-feature-dial \
             -no-feature-dnslookup \
@@ -394,6 +395,7 @@ RUN \
             -no-feature-splashscreen \
             -no-feature-statemachine \
             -no-feature-statusbar \
+            -no-feature-statustip \
             -no-feature-style-stylesheet \
             -no-feature-style-windows \
             -no-feature-syntaxhighlighter \
