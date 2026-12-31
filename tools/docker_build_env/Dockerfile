@@ -324,15 +324,6 @@ RUN \
             -no-ico \
             -system-libpng \
             -no-libjpeg \
-            -no-sql-db2 \
-            -no-sql-ibase \
-            -no-sql-mysql \
-            -no-sql-oci \
-            -no-sql-odbc \
-            -no-sql-psql \
-            -no-sql-sqlite2 \
-            -no-sql-sqlite \
-            -no-sql-tds \
             \
             -no-feature-concurrent \
             -no-feature-network \
@@ -401,7 +392,6 @@ RUN \
             -no-feature-sizegrip \
             -no-feature-socks5 \
             -no-feature-splashscreen \
-            -no-feature-sqlmodel \
             -no-feature-statemachine \
             -no-feature-statusbar \
             -no-feature-style-stylesheet \
