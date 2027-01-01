@@ -532,10 +532,10 @@ RUN \
 # 18.04).
 COPY "include/tesseract-disable-avx512vnni.patch" ./
 RUN \
-    VERSION="5.5.6" \
+    VERSION="5.5.7" \
     && BASE="tesseract-$VERSION" \
     && ARCHIVE="$BASE.tar.gz" \
-    && ARCHIVE_SHA256="0344a7f4dee60cb59aa3898537db71e704657e7ed5d1ab3d4abf21f15c8a6cdd" \
+    && ARCHIVE_SHA256="0894a9a2082a6053a765843bf99802536e3640c8cc859711ae5d4c51bc0b821e" \
     && wget \
         --progress=dot:mega \
         --output-document="$ARCHIVE" \
