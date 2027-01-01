@@ -13,7 +13,7 @@ import textwrap
 
 APP_NAME = 'dpScreenOCR'
 APP_VERSION = '1.5.2'
-APP_COPYRIGHT_YEAR = '2019-2026'
+APP_COPYRIGHT_YEAR = '2019-2027'
 APP_AUTHOR = 'Danyl Plakhotych'
 APP_AUTHOR_EMAIL = 'danyl.plakhotych@gmail.com'
 BUGS_ADDRESS = 'https://github.com/danpla/dpscreenocr/issues'
