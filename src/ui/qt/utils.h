@@ -4,10 +4,11 @@
 
 #include "ui_common/ui_common.h"
 
-#include <QIcon>
+#include <QString>
 
 
 class QFont;
+class QIcon;
 class QMargins;
 class QWidget;
 

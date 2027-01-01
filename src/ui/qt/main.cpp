@@ -2,10 +2,11 @@
 #include <optional>
 
 #include <QApplication>
+#include <QIcon>
 #include <QLibraryInfo>
-#include <QtGlobal>
 #include <QMessageBox>
 #include <QTranslator>
+#include <QtGlobal>
 
 #include "dpso_utils/dpso_utils.h"
 #include "ui_common/ui_common.h"
