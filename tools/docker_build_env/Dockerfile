@@ -427,23 +427,35 @@ RUN \
 ENV PATH="/usr/local/Qt-$QT_VERSION/bin:$PATH"
 ENV CMAKE_PREFIX_PATH="/usr/local/Qt-$QT_VERSION"
 
-# QT translations
+# The lrelease tool to compile Qt translations
 #
-# To compile translations, we need the lrelease tool. We can get it by
-# building the qttools sumbodule, but it has tons of other tools which
-# we can't disable with qmake during build time.
-#
-# Instead, we use the lrelease tool from Qt 5 shipped with Ubuntu
-# 14.04. Its version is older that the one we compile, but it doesn't
-# matter for lrelease. The total download size will be bigger than the
-# source code of the quttools submodule (about 37.4 MB vs 9.4 MB), but
-# we will save time by not having to wait for compilation.
+# The qttools submodule for Qt 5.12.12 does not provide options to
+# disable building of individual tools, so to build lrelease only, we
+# need to manually run qmake in the lrelease subdirectory.
 RUN \
-    export DEBIAN_FRONTEND=noninteractive \
-    && apt-get -y update \
-    && apt-get -y install qttools5-dev-tools \
+    BASE="qttools-everywhere-src-$QT_VERSION" \
+    && ARCHIVE="$BASE.tar.xz" \
+    && ARCHIVE_SHA256="33897d94f4d8f5c5b88f78d61759f774e0d12c1aec3fc001b2a418eea77f4263" \
+    && wget \
+        --progress=dot:mega \
+        "https://download.qt.io/archive/qt/$QT_VERSION_ROOT/$QT_VERSION/submodules/$ARCHIVE" \
     \
-    && BASE="qttranslations-everywhere-src-$QT_VERSION" \
+    && echo "$ARCHIVE_SHA256 *$ARCHIVE" > "$ARCHIVE.sha256" \
+    && sha256sum -c "$ARCHIVE.sha256" \
+    && rm "$ARCHIVE.sha256" \
+    \
+    && tar -xf "$ARCHIVE" \
+    && rm "$ARCHIVE" \
+    && (cd "$BASE/src/linguist/lrelease/" \
+        && qmake \
+        && make -j$(nproc) \
+        && make install) \
+    \
+    && rm -rf "$BASE"
+
+# Qt translations
+RUN \
+    BASE="qttranslations-everywhere-src-$QT_VERSION" \
     && ARCHIVE="$BASE.tar.xz" \
     && ARCHIVE_SHA256="b0f7f060ec5fd7b0d3de3df4db2f6c9e93ec70e0d2b5406d4d9024bc79da6023" \
     && wget \
@@ -457,8 +469,7 @@ RUN \
     && tar -xf "$ARCHIVE" \
     && rm "$ARCHIVE" \
     \
-    && "/usr/lib/x86_64-linux-gnu/qt5/bin/lrelease" \
-        "$BASE/translations"/*".ts" \
+    && lrelease "$BASE/translations"/*".ts" \
     && mkdir -p "$(qmake -query QT_INSTALL_TRANSLATIONS)" \
     && cp \
         "$BASE/translations"/*".qm" \
@@ -469,11 +480,7 @@ RUN \
         "$BASE/LICENSE.GPL3-EXCEPT" \
         "$MIL_LICENSES_DIR_PATH/qt5-translations" \
     \
-    && rm -rf "$BASE" \
-    \
-    && apt-get -y purge qttools5-dev-tools \
-    && apt-get -y autoremove \
-    && rm -rf "/var/lib/apt/lists"/*
+    && rm -rf "$BASE"
 
 # Leptonica
 RUN \
