@@ -29,7 +29,7 @@ set(APP_VERSION
 set(APP_DESCRIPTION "A program to recognize text on the screen")
 
 set(APP_AUTHOR "Danyl Plakhotych")
-set(APP_COPYRIGHT_YEAR "2019-2026")
+set(APP_COPYRIGHT_YEAR "2019-2027")
 set(APP_URL "https://danpla.github.io/dpscreenocr/")
 
 set(APP_MSIX_NAME "DanylPlakhotych.8735E3B22608")
